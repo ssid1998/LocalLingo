@@ -281,6 +281,6 @@ TSWLatexianTemp*
 
 # OC
 .opencode/
-OC/
+# OC/ - Now tracked for LocalLingo project
 ProjectManagement/
 template

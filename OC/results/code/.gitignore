@@ -1,0 +1,48 @@
+# LocalLingo - Ignore patterns
+
+# ===== Models (large files) =====
+models/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# ===== Raw data (user's audio files) =====
+data/raw/
+
+# ===== Environment =====
+.env
+.env.local
+*.env
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+ENV/
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Temp =====
+tmp/
+temp/
+*.tmp

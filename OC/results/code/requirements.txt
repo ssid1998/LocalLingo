@@ -1,0 +1,31 @@
+# LocalLingo - German Language Tutor
+# Python dependencies for MacBook development
+
+# ===== Core LLM & AI =====
+openai-whisper>=20231117      # Speech-to-text (OpenAI Whisper)
+faster-whisper>=1.0.0         # Faster Whisper implementation for Mac
+torch>=2.0.0                  # PyTorch for ML models
+torchaudio>=2.0.0             # Audio processing with PyTorch
+
+# ===== Text-to-Speech =====
+piper-tts>=1.2.0              # Piper TTS for voice synthesis
+
+# ===== Audio Processing =====
+sounddevice>=0.4.6            # Audio recording/playback
+soundfile>=0.12.1             # Audio file I/O
+numpy>=1.24.0                 # Numerical computing
+scipy>=1.10.0                 # Scientific computing
+
+# ===== Web Scraping (for curriculum) =====
+requests>=2.31.0              # HTTP requests
+beautifulsoup4>=4.12.0        # HTML parsing
+lxml>=4.9.0                   # XML/HTML parser
+
+# ===== Utilities =====
+python-dotenv>=1.0.0          # Environment variables
+tqdm>=4.65.0                  # Progress bars
+colorama>=0.4.6               # Colored terminal output
+
+# ===== Development =====
+pytest>=7.4.0                 # Testing framework
+black>=23.0.0                 # Code formatting
