@@ -1,4 +1,6 @@
 ## Core latex/pdflatex auxiliary files:
+Presentations/DemoPresentation/FinalPresentationFlow.md
+
 *.aux
 *.lof
 *.log
@@ -278,9 +280,29 @@ TSWLatexianTemp*
 # macOS
 .DS_Store
 **/.DS_Store
+Thumbs.db
+~$*
 
-# OC
+# Project-local agent/research tooling
+.venv/
+.hf-cache/
 .opencode/
-# OC/ - Now tracked for LocalLingo project
-ProjectManagement/
-template
+.codex_spreadsheet_work/
+agile/
+MLJetsonForReference/
+BA25TSDK/
+outputs/
+screenshots/
+
+# Python/runtime artifacts
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+Code/data/*.sqlite3
+*.pid
+
+# Model files (large, downloaded at setup)
+# Ignore entire models directory - all ASR/TTS/LLM models are downloaded locally
+Code/models/
+!Code/models/.gitkeep

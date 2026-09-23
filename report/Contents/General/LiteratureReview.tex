@@ -1,0 +1,68 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/LiteratureReview.tex $
+% $Version: 1.0 $
+%
+% Literature review chapter for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Literature Review}
+\label{ch:literature-review}
+
+This chapter summarises the background literature for the LocalLingo project. Each section explains the role of the cited sources in the project and connects them to the actual code, configuration, or evaluation artifacts that they motivate. The literature is grouped into five areas: computer-assisted language learning and the CEFR, speech recognition for language learning, large language models and prompting, text-to-speech and voice user interfaces, and finally privacy, local inference, and evaluation methodology. Figure~\ref{fig:lit-evidence-map} gives the chapter's guiding map from literature area to implementation role.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{0.95\textwidth}{!}{%
+    \input{tikz/LiteratureReview/EvidenceMap.tikz}
+    }
+    \caption{How the literature areas in this chapter map to implemented LocalLingo components and evaluation evidence.}
+    \label{fig:lit-evidence-map}
+\end{figure}
+
+\section{Computer-Assisted Language Learning and CEFR}
+\label{sec:lit-call}
+
+Computer-assisted language learning (CALL) provides the educational framing for LocalLingo. Chapelle's treatment of computer applications in second-language acquisition~\cite{Chapelle:2001} frames software-mediated language practice as a pedagogical system, not just a model deployment. Ehsani and Knodt~\cite{EhsaniKnodt:1998} discuss the early promise and limits of speech technology in CALL, which is relevant because LocalLingo combines speech recognition, language modelling, and speech synthesis rather than relying on a single modality. Carrier~\cite{Carrier:2017} surveys automated speech recognition specifically in language learning, which informs how LocalLingo treats transcription quality as part of the learning experience rather than as a transparent preprocessing step. Abdallah~\cite{Abdallah:2025} provides contemporary context on conversational AI chatbots for language learning, supporting the design of the LocalLingo practice modes as structured speaking activities rather than free-form chat.
+
+The Common European Framework of Reference for Languages (CEFR) companion volume~\cite{CouncilOfEurope:2020} supplies the level descriptors that LocalLingo uses to label the active session. The tutor prompt in \PATH{Code/backend/app/services/llm\_tutor.py} keeps a separate language-mix policy for A1, A2, and B1, which mirrors the CEFR's communicative emphasis at increasing proficiency levels. The CEFR is also used as a grounding reference for the qualitative evaluation set in \PATH{Code/eval/a1\_a2\_correction\_eval\_set.json}, where each case is labelled with a CEFR level and an expected learning focus.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{0.92\textwidth}{!}{%
+    \input{tikz/LiteratureReview/CefrScope.tikz}
+    }
+    \caption{CEFR levels used as the LocalLingo prototype scope. A1, A2, and B1 are implemented in the UI and tutor prompts; B2--C2 are outside the current evaluated scope.}
+    \label{fig:lit-cefr-scope}
+\end{figure}
+
+\section{Speech Recognition for Language Learning}
+\label{sec:lit-asr}
+
+The ASR background for the project comes from OpenAI Whisper~\cite{Radford:2023,OpenAIWhisper:2022,OpenAIWhisperModelCard:2022} and the MLX-compatible Whisper runtime support used for Apple Silicon execution~\cite{MLXWhisper:2026}. Whisper's weakly supervised training is the technical reason that the project can use a single multilingual model for German learner speech instead of building a project-specific acoustic model. The LocalLingo ASR service in \PATH{Code/backend/app/services/mlx\_asr.py} loads \texttt{mlx-community/whisper-large-v3-turbo} by default and returns a structured \texttt{ASRResult} with a transcript, an engine name, and a note that can be surfaced to the user when a transcript is empty or a model error occurs.
+
+The pedagogical use of ASR is documented separately by Neri, Cucchiarini, and Strik~\cite{Neri:2002,Neri:2003}, who describe how ASR can support second-language pronunciation training and why recognition errors must be considered when interpreting learner progress. Carrier~\cite{Carrier:2017} reaches a similar conclusion from a CALL perspective. The LocalLingo report therefore treats ASR noise, short utterances, code-switching, and unsupported vocabulary as documented design challenges rather than as fixable bugs. These issues are revisited in the domain problem chapter and in the evaluation chapter.
+
+\section{Large Language Models and Prompting}
+\label{sec:lit-llm}
+
+The language-model background covers the transformer foundation~\cite{Vaswani:2017}, early pre-trained encoders~\cite{Devlin:2019}, scaling behaviour~\cite{Kaplan:2020}, and the GPT family of decoder-only models~\cite{Brown:2020,Ouyang:2022}. Open efficient foundation models such as LLaMA~\cite{Touvron:2023} and the Gemma family of open models~\cite{GemmaTeam:2024,GemmaTeam:2025,GemmaTeam:2026,GoogleDeepMindGemma4:2026,HuggingFaceGemma4Blog:2026} provide the broader architectural and deployment context for running a tutor model locally. The final LocalLingo stack uses OpenEuroLLM-German through Ollama~\cite{OpenEuroLLMGerman:2026,Ollama:2026}, because the project evaluation artifacts identified it as the most useful local correction authority for the current German A1--B1 tutor task. Quantization literature such as QLoRA~\cite{Dettmers:2023} is relevant to the broader discussion of local LLM deployment even though LocalLingo currently performs model inference rather than model training.
+
+LLMs in education are surveyed by Xu et al.~\cite{Xu:2024} and Kasneci et al.~\cite{Kasneci:2023}, who highlight both the opportunity of language-model tutors and the risk of relying on generated explanations without evaluation. Prompt engineering is surveyed by Sahoo et al.~\cite{Sahoo:2025}, which informs the structured, JSON-only prompt used in \PATH{Code/backend/app/services/llm\_tutor.py} for the A1--B1 tutor response. The service builds a system prompt that encodes CEFR-level language-mix policy, structured output rules, and mode-specific context for the visible conversation, correction, and vocabulary flows. Additional roleplay, grammar, and listening resources remain in the repository as design history or hidden backend capability, but they are not presented as the central final UI scope.
+
+\section{Text-to-Speech and Voice User Interfaces}
+\label{sec:lit-tts}
+
+Neural text-to-speech (TTS) provides the third leg of the pipeline. The local TTS component in \PATH{Code/backend/app/services/chatterbox\_tts.py} uses Chatterbox, a multilingual neural TTS system~\cite{ResembleAI:2025,ResembleAIHuggingFace:2025,ResembleAIChatterboxDemo:2025}, with MLX-compatible packaging for Apple Silicon execution~\cite{MLXCommunityChatterbox:2025}. The service seeds the local generator, fixes a small set of generation parameters, and prepares cached voice conditionals from a reference clip, which keeps the spoken tutor voice stable across calls. Tan et al.~\cite{Tan:2021} provide the broader neural speech synthesis background, including acoustic models, vocoders, expressive speech, and low-resource concerns that are relevant to a single-voice local tutor.
+
+Voice user interfaces as a usability topic are reviewed by Deshmukh and Chalmeta~\cite{Deshmukh:2024}. The LocalLingo frontend in \PATH{Code/frontend/index.html} exposes a CEFR level selector, a practice mode selector, a settings panel, and a pipeline-status toggle, which aligns with the systematic review's recommendations about feedback, error recovery, and visible system state in voice-first applications.
+
+\section{Privacy, Local Inference, and Evaluation}
+\label{sec:lit-privacy}
+
+Privacy-preserving LLM deployment is surveyed by Zhao and Song~\cite{Zhao:2024}, who describe mechanisms for limiting what leaves the user's machine. The LocalLingo architecture follows the local-first principle by serving ASR, tutor inference, and TTS from a local Python process and by storing learner progress in a local SQLite database, which is consistent with SQLite's documented role as a self-contained, file-based database engine~\cite{SQLite:2026}. This design does not eliminate the privacy risk of initial model downloads, but it does mean that normal tutor interaction does not require sending audio or text to an external API.
+
+The project's evaluation chapter builds on the holistic evaluation framework for language models introduced by Liang et al.~\cite{Liang:2023}, which argues that language models should be evaluated across multiple dimensions, not only by anecdotal success. LocalLingo applies this idea by combining a qualitative A1/A2 correction set in \PATH{Code/eval/a1\_a2\_correction\_eval\_set.json} with the in-app learning statistics surfaced by \PATH{/api/stats} and the history surfaced by \PATH{/api/history}. The KDD process introduced by Fayyad, Piatetsky-Shapiro, and Smyth~\cite{Fayyad:1996} provides the methodology framing for the rest of the report, where learner interaction data, prompt transformation, model inference, evaluation, deployment, and monitoring are treated as a connected pipeline.

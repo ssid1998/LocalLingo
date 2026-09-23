@@ -1,0 +1,27 @@
+\tikzstyle{mainblock} = [rectangle, rounded corners=2pt, minimum width=3.10cm, minimum height=1.05cm, text width=2.75cm, text centered, align=center, draw=blue!60!black, fill=blue!14]
+\tikzstyle{modelblock} = [mainblock, fill=yellow!20]
+\tikzstyle{controlblock} = [mainblock, fill=green!20]
+\tikzstyle{dbblock} = [mainblock, fill=red!16]
+\tikzstyle{uiblock} = [mainblock, fill=cyan!14]
+\tikzstyle{flow} = [->, >=stealth, draw=blue!60!black, line width=0.6pt]
+\tikzstyle{storeflow} = [->, >=stealth, draw=red!70!black, dashed, line width=0.6pt]
+\tikzstyle{flowlabel} = [font=\scriptsize, text=black!70, fill=white, inner sep=1pt]
+
+\begin{tikzpicture}[scale=0.84, every node/.style={transform shape}]
+    \node (start) [controlblock] at (-2,0) {Startup scripts\\\PATH{start.sh}};
+    \node (runtime) [mainblock] at (3.2,0) {FastAPI runtime\\UI + API routes};
+    \node (models) [modelblock] at (8.4,0) {Local model services\\ASR, LLM, TTS};
+
+    \node (sqlite) [dbblock] at (-2,-2.8) {SQLite storage\\sessions, repeats, turns};
+    \node (browser) [uiblock] at (3.2,-2.8) {Browser UI\\conversation, correction, vocabulary};
+    \node (checks) [controlblock] at (8.4,-2.8) {Runtime checks\\health, stats, config};
+
+    \draw [flow] (start.east) -- node[flowlabel, above] {local launch} (runtime.west);
+    \draw [flow] (runtime.east) -- node[flowlabel, above] {service calls} (models.west);
+    \draw [flow] (runtime.south) -- node[flowlabel, right] {serves UI} (browser.north);
+    \draw [flow] (browser.east) -- ++(1.15,0) |- node[flowlabel, right] {status views} (checks.south);
+    \draw [flow] (models.south) -- ++(0,-0.9) -| node[flowlabel, above] {speech + tutor output} (browser.east);
+
+    \draw [storeflow] (runtime.west) -- ++(-1.15,0) |- node[flowlabel, above] {session writes} (sqlite.east);
+    \draw [storeflow] (checks.west) -- ++(-1.15,0) |- node[flowlabel, below] {readback} (sqlite.south);
+\end{tikzpicture}

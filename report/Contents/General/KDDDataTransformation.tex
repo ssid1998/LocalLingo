@@ -1,0 +1,87 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/KDDDataTransformation.tex $
+% $Version: 1.0 $
+%
+% KDD data transformation chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{KDD Data Transformation}
+\label{ch:kdd-data-transformation}
+
+\section{Audio to Transcript}
+
+The first transformation stage is speech-to-text. Spoken learner input arrives as an uploaded audio file from the browser and is transformed by the MLX Whisper service into a text transcript. This transformation is essential because the tutor model works on text, not raw audio.
+
+The transformation is not identical for every mode:
+
+\begin{itemize}
+    \item in correction mode, the backend passes \PYTHON{language="de"} to reduce false language detection on short learner German utterances;
+    \item in conversation mode, language detection remains automatic so short English support questions can still work naturally;
+    \item for typed input, the backend preserves the same downstream contract by wrapping the manual text in an ASR-compatible result structure.
+\end{itemize}
+
+The output of this transformation is not just a free string. It is a stable ASR result with transcript text, engine information, and a note field for debugging or fallback messaging.
+
+\section{Transcript and Metadata to Prompt}
+
+The second transformation stage turns the learner transcript into a tutor-ready prompt. The transcript alone is not enough. It is combined with:
+
+\begin{itemize}
+    \item CEFR level;
+    \item practice mode;
+    \item conversation memory where relevant;
+    \item correction-policy rules;
+    \item explicit JSON output requirements.
+\end{itemize}
+
+This stage is the centre of the LocalLingo tutor logic. It transforms raw language input into a constrained instruction package that the LLM can answer in a way the frontend understands.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Prompt-transformation inputs used by the LocalLingo tutor service.}
+    \label{tab:kdd-transformation-prompt-inputs}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.25\textwidth}X}
+        \toprule
+        Prompt input & Role \\
+        \midrule
+        Transcript & Main learner utterance after ASR or manual typing. \\
+        CEFR level & Controls reply length, explanation style, and code-switching tolerance. \\
+        Practice mode & Selects the response schema and prompt builder. \\
+        Mode-specific policy & For example, minimum-change correction rules in correction mode. \\
+        Expected fields & Determines which JSON keys the parser must recover from the model output. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{LLM JSON to UI and Storage}
+
+The third transformation stage converts model output into product-facing structures. The tutor model is asked for JSON rather than unconstrained prose. The backend then:
+
+\begin{enumerate}
+    \item parses the raw model text;
+    \item retries once with a stricter JSON-only instruction if needed;
+    \item applies mode-specific post-processing;
+    \item validates the result through Pydantic;
+    \item stores the relevant fields in SQLite.
+\end{enumerate}
+
+This transformation is what makes LocalLingo a usable tutor instead of a generic chat wrapper. The frontend does not have to infer which sentence is the correction or which line should be spoken. Those roles are already separated by the response schema.
+
+\section{Tutor Text to Audio}
+
+The final transformation stage converts the selected tutor line into speech. Only the intended spoken field is passed to Chatterbox. In correction mode this is \texttt{tutor\_says}; the subtitle-only English fields are not spoken separately.
+
+This stage transforms one short text field into WAV audio bytes returned by \PATH{/api/tts}. It also keeps the public frontend contract stable through:
+
+\begin{itemize}
+    \item one fixed local voice label, \texttt{chatterbox-de};
+    \item one language flag, currently \texttt{lang=de};
+    \item a quality setting used by the frontend when requesting speech.
+\end{itemize}
+
+In KDD terms, this final transformation turns structured tutor knowledge back into a learner-facing modality. The data has moved from audio, to text, to prompt, to structured feedback, and finally back to audio for the spoken tutor response.

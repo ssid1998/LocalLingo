@@ -1,0 +1,109 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/Evaluation.tex $
+% $Version: 1.0 $
+%
+% Evaluation chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Evaluation}
+\label{ch:evaluation}
+
+\section{Concept}
+
+This chapter evaluates LocalLingo as an implemented local tutor product, not as a model-training contribution. The evaluation question is practical: did the project end with a local stack that can reliably execute the tutoring turn, and is that stack defensible against the alternatives tested during development?
+
+The evaluation therefore combines three evidence types from the project work:
+
+\begin{enumerate}
+    \item architecture-level shortlist reasoning from the early internal comparison notes;
+    \item detailed runtime experiments and model/runtime failures from the internal testing notes;
+    \item final-stack comparison and stabilization evidence from the internal model-comparison and handoff notes.
+\end{enumerate}
+
+These internal project documents are not literature sources. They are implementation evidence: they record what was tested, what failed, what was kept, and what was finally used in the report version of LocalLingo.
+
+\section{Application}
+
+The project did not start with the final stack already fixed. The early shortlist separated the product into three explicit model jobs: ASR, tutor LLM, and TTS. This was intentional. A modular pipeline is easier to inspect, replace, and debug than an opaque end-to-end audio-to-audio system.
+
+\begin{table}[htbp]
+    \centering
+    \caption{From initial shortlist to final stack.}
+    \label{tab:eval-shortlist-to-final}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.14\textwidth}p{0.30\textwidth}p{0.28\textwidth}X}
+        \toprule
+        Layer & Early main candidates & Final project choice & Evaluation reason \\
+        \midrule
+        ASR & MLX Whisper German, quantized MLX Whisper fallback, Primeline turbo German reference, CTranslate2 variants & \texttt{mlx-community/whisper-large-v3-turbo} via \texttt{mlx\_whisper} & Local Apple-Silicon execution was stable and accurate enough for the product loop; browser-only ASR was kept as preview only. \\
+        LLM & Qwen 7B GGUF, Qwen 3B GGUF, German-focused LeoLM/Mistral ideas, later Gemma-class and Ollama-served candidates & \texttt{jobautomation/OpenEuroLLM-German} via Ollama & Best internal correction performance and strongest structured JSON behavior on the scripted German correction set. \\
+        TTS & Browser/macOS voice, NeuTTS, Kokoro, OmniVoice, VibeVoice, other local German voice candidates & Chatterbox local voice \texttt{chatterbox-de} & Final stack prioritized one consistent local neural voice and a reproducible API path over mixed browser/native speech output. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The internal notes also show that some paths looked promising on paper but were rejected for practical reasons. The project encountered unsupported runtimes, gated model access, dependency conflicts, large model footprints, and quality failures such as parse errors, unstable TTS speech, or weak German correction behavior. This matters because the final decision was constrained by a real local development environment rather than by benchmark scores alone.
+
+The strongest direct comparison artefact is the internal 30-case LLM benchmark. It covers A1, A2, and B1 correction cases and records JSON validity, correction quality, meaning preservation, spoken tutor quality, and latency.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Internal 30-case tutor-model comparison used for the final LLM decision.}
+    \label{tab:eval-llm-comparison}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.34\textwidth}p{0.10\textwidth}p{0.12\textwidth}p{0.14\textwidth}p{0.13\textwidth}X}
+        \toprule
+        Model & JSON OK & Corrections OK & Meaning preserved & German tutor line & Avg. latency \\
+        \midrule
+        \texttt{jobautomation/OpenEuroLLM-German} & 30/30 & 25/30 & 30/30 & 11/30 & 15.5s \\
+        \texttt{hf.co/jaigouk/smollm3-german-teacher:Q4\_K\_M} & 24/30 & 7/30 & 24/30 & 5/30 & 2.1s \\
+        \texttt{hf.co/jaigouk/qwen3-4b-german-teacher-v1:Q4\_K\_M} & 21/30 & 10/30 & 21/30 & 5/30 & 10.3s \\
+        \texttt{gemma4:latest} & 23/30 & 16/30 & 23/30 & 9/30 & 14.1s \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The same comparison also records per-level performance:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Internal tutor-model accuracy split by CEFR level.}
+    \label{tab:eval-llm-levels}
+    \small
+    \begin{tabularx}{0.82\textwidth}{X>{\centering\arraybackslash}p{0.10\textwidth}>{\centering\arraybackslash}p{0.10\textwidth}>{\centering\arraybackslash}p{0.10\textwidth}}
+        \toprule
+        Model & A1 & A2 & B1 \\
+        \midrule
+        \texttt{jobautomation/OpenEuroLLM-German} & 9/12 & 9/9 & 7/9 \\
+        \texttt{hf.co/jaigouk/smollm3-german-teacher:Q4\_K\_M} & 3/12 & 4/9 & 0/9 \\
+        \texttt{hf.co/jaigouk/qwen3-4b-german-teacher-v1:Q4\_K\_M} & 4/12 & 3/9 & 3/9 \\
+        \texttt{gemma4:latest} & 7/12 & 4/9 & 5/9 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Results}
+
+The main result is that the final stack was not chosen by default tooling convenience. It was narrowed through comparison and then kept stable for reproducibility:
+
+\begin{itemize}
+    \item OpenEuroLLM-German won the tutor role because it was the only tested candidate that combined full JSON success, full meaning preservation, and the highest correction accuracy on the 30-case set.
+    \item Whisper-family local ASR remained the most practical authoritative speech-to-text path for the Mac-based local workflow.
+    \item Chatterbox replaced earlier mixed or unstable TTS experiments with one fixed local voice contract for the frontend.
+\end{itemize}
+
+One detail from the internal logs is chronology. Mid-project notes still show temporary active stacks such as Gemma4 for the LLM and VibeVoice for TTS. Those documents are useful as development evidence, but they are not the final state. The final project stack is MLX Whisper, OpenEuroLLM-German, Chatterbox, and SQLite.
+
+The evaluation also exposed real weaknesses instead of only strengths:
+
+\begin{itemize}
+    \item the best LLM was also the slowest among the compared tutor candidates;
+    \item even the winning model sometimes over-corrected already acceptable beginner sentences;
+    \item model/runtime candidates that looked promising were sometimes unusable because of gating, unsupported architectures, or dependency breakage.
+\end{itemize}
+
+For the report, that leads to a narrow but defensible claim: LocalLingo reached a reproducible local tutor stack that works for the project deliverables and is supported by internal comparison evidence. It does not justify broader claims such as classroom-grade assessment validity, production robustness across accents and devices, or final optimization of latency and resource usage.

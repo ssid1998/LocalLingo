@@ -1,0 +1,62 @@
+\chapter{Quick Start}
+\label{ch:quick-start}
+
+Use this chapter after the one-time installation in Chapter~\ref{ch:installation} has been completed.
+
+\section{Start the Tutor}
+
+Open a terminal in \FILE{06-LocalLLMAgent} and run:
+
+\begin{lstlisting}[language=bash]
+./start.sh
+\end{lstlisting}
+
+When startup is complete, open:
+
+\begin{lstlisting}
+http://localhost:8000
+\end{lstlisting}
+
+\begin{tcolorbox}[colback=green!5!white, colframe=green!75!black, title=Daily Start Routine]
+\begin{enumerate}
+    \item Open the project folder in a terminal.
+    \item Run \SHELL{./start.sh}.
+    \item Open \FILE{http://localhost:8000}.
+    \item Select your CEFR level: A1, A2, or B1.
+    \item Select a mode: Conversation, Correction, or Vocabulary.
+\end{enumerate}
+\end{tcolorbox}
+
+\section{Use the Tutor}
+
+\begin{enumerate}
+    \item Choose the level that best matches the learner.
+    \item Choose a learning mode.
+    \item Type a sentence or allow microphone access and speak clearly.
+    \item Submit the input and wait for the tutor response.
+    \item Read the feedback before moving to the next sentence.
+    \item Play the tutor audio if audio output is available.
+\end{enumerate}
+
+\section{Good Practice Inputs}
+
+LocalLingo works best with short, clear German practice sentences.
+
+\begin{itemize}
+    \item Good: \textit{Ich gehe morgen zur Schule.}
+    \item Good: \textit{Kannst du mir bitte helfen?}
+    \item Good: \textit{Heute lerne ich neue Wörter.}
+    \item Avoid very long paragraphs.
+    \item Avoid mixing several unrelated questions in one input.
+    \item Avoid private information, passwords, addresses, or personal documents.
+\end{itemize}
+
+\section{Stop the Tutor}
+
+When the session is finished, stop LocalLingo from the project folder:
+
+\begin{lstlisting}[language=bash]
+./stop.sh
+\end{lstlisting}
+
+Stop the tutor after use, especially on a shared computer.

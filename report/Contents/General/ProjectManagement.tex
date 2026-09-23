@@ -1,0 +1,48 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/ProjectManagement.tex $
+% $Version: 1.0 $
+%
+% Project management appendix for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Project Management}
+\label{ch:project-management}
+
+\section{Process}
+
+The repository contains a visible project-management trail rather than only final source code. That trail matters because LocalLingo was not built as one uninterrupted coding session. The repository preserves evaluation guidance, repository-level planning evidence, and the final documentation deliverables in parallel.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main project-management artifact groups in the LocalLingo repository.}
+    \label{tab:project-management-artifacts}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.26\textwidth}p{0.24\textwidth}X}
+        \toprule
+        Artifact group & Main location & Purpose \\
+        \midrule
+        Evaluation guidance & \PATH{ProjectManagement/EvaluationSW.md} and \PATH{EvaluationSW.xlsx} & Maps the course rubric to the project deliverables. \\
+        Formal project metadata & \PATH{author.xlsx} and the repository \PATH{README.md} & Provide project identity, orientation, and submission metadata. \\
+        Deliverable folders & \PATH{report/}, \PATH{Manual/}, \PATH{Poster/}, \PATH{Presentations/} & Hold the academic output built from the implementation work. \\
+        Literature package & \PATH{LiteratureBIB/} & Stores the bibliography files and preserved citation material. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{README}
+
+The repository root contains a project-specific \PATH{README.md}. Its function is operational orientation: it states the current LocalLingo stack, the main folder structure, the tutoring modes, and the local startup commands. For a reader arriving at the repository before the full report, the README is the fastest path to understanding what the project is and how it is intended to run.
+
+\section{Author Metadata}
+
+The repository also contains \PATH{author.xlsx}. This file is part of the formal project package rather than part of the application itself. Its presence matters for completeness because the grading material expects project metadata to remain aligned with the final deliverables.
+
+\section{Project Management Files}
+
+The strongest management document for the report work is the interpreted evaluation sheet. It translates the grading workbook into concrete writing expectations for LocalLingo and was therefore used as a control document when building the report structure.
+
+This appendix should therefore be read as evidence of process visibility. The repository does not only contain code. It also contains the planning, grading, and deliverable structure that made the final project auditable.

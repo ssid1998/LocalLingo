@@ -1,0 +1,109 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/KDDDataSelection.tex $
+% $Version: 1.0 $
+%
+% KDD data selection chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{KDD Data Selection}
+\label{ch:kdd-data-selection}
+
+\section{Origin}
+
+Within the KDD process, data selection means deciding which data should enter the tutor pipeline at all. In LocalLingo, the selected data does not come from one benchmark corpus. It comes from three practical sources:
+
+\begin{itemize}
+    \item learner interaction data created at runtime;
+    \item curated local learning resources in JSON files;
+    \item internal evaluation cases used for model comparison and validation.
+\end{itemize}
+
+The learner interaction data originates in the browser as microphone audio or typed text. The curated learning resources originate in local project files such as \PATH{Code/data/vocab\_a1\_a2\_b1\_seed.json} and \PATH{Code/data/de\_en\_core\_dict.json}. The evaluation cases originate from the project’s own comparison and testing work and are used later during verification.
+
+\section{Features}
+
+The selected features are determined by the product goal: the tutor must understand what the learner tried to say, which level the learner is at, which mode is active, and what response fields the frontend needs.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main selected feature groups in LocalLingo.}
+    \label{tab:kdd-selection-features}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.20\textwidth}p{0.40\textwidth}X}
+        \toprule
+        Feature group & Example fields & Why selected \\
+        \midrule
+        Learner-turn features & audio upload, transcript, CEFR level, practice mode & Required to generate the current tutor response. \\
+        Correction features & \texttt{you\_said}, \texttt{correct\_version}, \texttt{mistake\_type}, \texttt{repeat\_prompt} & Required for visible feedback and guided correction. \\
+        Conversation features & \texttt{reply}, \texttt{follow\_up}, light correction fields & Required for the conversation mode contract. \\
+        Vocabulary features & German word, English meaning, part of speech, theme, usage sentence, source & Required for the local vocabulary trainer. \\
+        Progress features & session time, practice mode, stored tutor response, mistake type & Required for history and statistics. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Data Types}
+
+The selected data types are simple and implementation-driven:
+
+\begin{itemize}
+    \item \textbf{audio files} for spoken learner input;
+    \item \textbf{strings} for transcripts, tutor responses, explanations, and vocabulary fields;
+    \item \textbf{categorical labels} for CEFR levels, practice modes, mistake types, and part-of-speech tags;
+    \item \textbf{SQLite rows} for persistent session and conversation records;
+    \item \textbf{JSON objects} for local vocabulary and dictionary resources.
+\end{itemize}
+
+This simplicity is deliberate. LocalLingo is a local application prototype, so the selected data types prioritize inspectability and low operational complexity over large-scale data engineering.
+
+\section{Quality}
+
+The selection stage is already quality-sensitive. A learner tutor is more fragile than a generic chat system because small input errors can change the teaching target. The most important selection-quality questions are:
+
+\begin{itemize}
+    \item is the learner input actually German practice data rather than empty or irrelevant audio;
+    \item are the local vocabulary resources structured enough to support theme-based practice;
+    \item are the response fields constrained enough that the frontend can render them safely;
+    \item are the stored session traces precise enough to support later evaluation.
+\end{itemize}
+
+For that reason, the project intentionally selects only a narrow set of data that the pipeline can use reliably. It does not attempt to ingest arbitrary external learner corpora or uncontrolled web content.
+
+\section{Quantity}
+
+The selected data scope should be described mainly through stable project resources. User-generated runtime rows change with use and are therefore not treated as fixed quantities in the report.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Stable selected data quantities in LocalLingo.}
+    \label{tab:kdd-selection-quantity}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.28\textwidth}p{0.18\textwidth}X}
+        \toprule
+        Selected data & Quantity & Notes \\
+        \midrule
+        Vocabulary entries & 3643 & 1239 A1, 1016 A2, and 1388 B1 entries in the current seed file. \\
+        Vocabulary theme groups & 12 per CEFR level & Used by the frontend vocabulary trainer to filter questions by theme. \\
+        Core dictionary headwords & 379 & Used for direct German-to-English lookup support. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+These quantities should not be overstated as a training corpus. They are application resources used by the implemented tutor, not a dataset for fitting a new model.
+
+\section{Fairness and Bias}
+
+Bias in LocalLingo appears less through demographic labels and more through resource coverage and model behavior:
+
+\begin{itemize}
+    \item the curated vocabulary resource reflects the source materials chosen for the project;
+    \item the tutor quality depends on the selected German LLM and may over-correct or simplify unevenly across levels;
+    \item ASR behavior may vary across accents and speaking styles;
+    \item runtime sessions depend on who uses the system and therefore do not represent a broader learner population.
+\end{itemize}
+
+The practical implication is clear: the selected data is good enough for a local prototype, but it is not neutral in a strong statistical sense. The report should therefore describe the system as level-aware and locally grounded, not as a universally validated learner-data platform.

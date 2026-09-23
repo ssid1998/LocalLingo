@@ -1,0 +1,85 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/DocDev.tex $
+% $Version: 1.0 $
+%
+% Developer documentation chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Developer Documentation}
+\label{ch:developer-documentation}
+
+\section{Repository Structure}
+
+The repository is organized around one local tutoring product rather than around separate research notebooks or isolated model demos. The most relevant directories for developers are:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Repository areas most relevant for LocalLingo development.}
+    \label{tab:docdev-repo-structure}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.20\textwidth}X}
+        \toprule
+        Path & Purpose \\
+        \midrule
+        \PATH{Code/backend/app/} & FastAPI application, model services, schemas, and database logic. \\
+        \PATH{Code/frontend/} & Browser UI, mode logic, audio playback behavior, and vocabulary trainer rendering. \\
+        \PATH{Code/data/} & Vocabulary JSON, core dictionary JSON, and SQLite progress database. \\
+        \PATH{Code/models/} & Local model files for the speech stack. \\
+        \PATH{Code/scripts/} & Evaluation and support scripts. \\
+        Internal project notes & Runtime evidence, testing notes, and comparison logs produced during development. \\
+        \PATH{report/} & Report source, images, and TikZ diagrams. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Design Idea}
+
+The main design idea is to keep the tutor loop modular and inspectable:
+
+\begin{enumerate}
+    \item speech or typed text enters through the browser;
+    \item the backend normalizes the learner turn;
+    \item ASR, LLM, and TTS each perform one explicit job;
+    \item the UI renders structured fields instead of raw model prose;
+    \item SQLite stores progress traces for later review.
+\end{enumerate}
+
+This design trades some smoothness for transparency. That tradeoff is appropriate for a bachelor project because it makes errors easier to explain and individual stages easier to test.
+
+\section{Development Flow Charts}
+
+\begin{figure}[htbp]
+    \centering
+    \input{tikz/ApplicationDevelopment/DocDev/DeveloperFlow.tikz}
+    \caption{Developer-oriented LocalLingo flow from repository resources to the running local tutor loop.}
+    \label{fig:docdev-localingo-developer-flow}
+\end{figure}
+
+\section{ML Pipeline Mapping}
+
+The machine-learning parts of the repository map cleanly onto the runtime pipeline:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Developer mapping from repository modules to runtime pipeline stages.}
+    \label{tab:docdev-ml-mapping}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.18\textwidth}p{0.25\textwidth}X}
+        \toprule
+        Stage & Main file or module & Role \\
+        \midrule
+        Request entry & \PATH{Code/backend/app/main.py} & Receives learner input, routes mode-specific logic, and exposes the HTTP contract. \\
+        ASR & \PATH{services/mlx\_asr.py} & Converts audio into a transcript and returns the ASR result contract. \\
+        Tutor logic & \PATH{services/llm\_tutor.py} & Builds prompts, calls Ollama, parses JSON, and applies response policies. \\
+        TTS & \PATH{services/chatterbox\_tts.py} & Generates WAV audio from the selected tutor line. \\
+        Persistence & \PATH{db.py} & Stores sessions, repeat attempts, and conversation turns in SQLite. \\
+        Frontend rendering & \PATH{Code/frontend/app.js} & Renders conversation, correction, and vocabulary mode behavior. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The important development point is that the LocalLingo product is not coded as one generic chat application. It is a small orchestrated system where each mode and each model stage has a distinct responsibility.

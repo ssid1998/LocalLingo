@@ -1,0 +1,21 @@
+\tikzstyle{mainblock} = [rectangle, rounded corners=2pt, minimum width=2.70cm, minimum height=1.15cm, text centered, align=center, draw=blue!60!black, fill=blue!18]
+\tikzstyle{dbblock} = [mainblock, fill=red!18]
+\tikzstyle{mineblock} = [mainblock, fill=green!22]
+\tikzstyle{modelblock} = [mainblock, fill=yellow!22]
+\tikzstyle{flow} = [->, >=stealth, draw=blue!60!black]
+\tikzstyle{dbflow} = [<->, >=stealth, draw=red!70!black, dashed]
+\begin{tikzpicture}[scale=0.82, every node/.style={transform shape}]
+    \node (input) [mainblock] at (0,0) {Mic Input};
+    \node (asr) [modelblock] at (4.0,0) {ASR\\{\footnotesize Automatic Speech Recognition}};
+    \node (llm) [mineblock] at (8.0,0) {LLM\\{\footnotesize Large Language Model}};
+    \node (tts) [modelblock] at (12.0,0) {TTS\\{\footnotesize Text-to-Speech}};
+    \node (output) [mainblock] at (16.0,0) {Audio Playback};
+
+    \node (store) [dbblock, minimum width=3.8cm] at (8.0,-1.75) {Database\\to store user progress};
+
+    \draw [flow] (input.east) -- (asr.west);
+    \draw [flow] (asr.east) -- (llm.west);
+    \draw [flow] (llm.east) -- (tts.west);
+    \draw [flow] (tts.east) -- (output.west);
+    \draw [dbflow] (llm.south) -- (store.north);
+\end{tikzpicture}

@@ -1,0 +1,49 @@
+\chapter{Keeping LocalLingo Ready}
+\label{ch:maintenance}
+
+This chapter explains simple upkeep tasks for users, evaluators, or supervisors who want LocalLingo to remain ready for demonstrations and practice sessions.
+
+\section{Before a Demonstration}
+
+Before showing LocalLingo to someone else:
+
+\begin{enumerate}
+    \item Charge the laptop or connect it to power.
+    \item Use a quiet room if speech input will be demonstrated.
+    \item Connect speakers or headphones.
+    \item Start LocalLingo with \FILE{./start.sh}.
+    \item Open \FILE{http://localhost:8000}.
+    \item Test one typed sentence.
+    \item Test one short spoken sentence if microphone input is part of the demonstration.
+\end{enumerate}
+
+\section{After a Session}
+
+\begin{enumerate}
+    \item Stop LocalLingo with \FILE{./stop.sh}.
+    \item Close the browser tab if the computer is shared.
+    \item Keep any useful error message or screenshot if something failed.
+    \item Do not delete project files unless a maintainer asks you to.
+\end{enumerate}
+
+\section{Logs and Error Messages}
+
+If LocalLingo was started in background mode, messages may be written to \FILE{server.log}. Normal users do not need to read the full log. If support is needed, copy the last few visible error lines and include them with the support request.
+
+\section{Updating the Project}
+
+Do not replace project files, models, or scripts during a demonstration. If the project must be updated, update it before the session and run a short test afterward:
+
+\begin{lstlisting}[language=bash]
+./start.sh
+\end{lstlisting}
+
+Then open \FILE{http://localhost:8000} and test typed input.
+
+\begin{tcolorbox}[colback=gray!10!white, colframe=gray!75!black, title=User vs Maintainer Boundary]
+\textbf{Normal users:} start the tutor, choose a level and mode, practise, review feedback, stop the tutor, and report problems.
+
+\textbf{Maintainers:} change project files, reset stored practice history, replace models, update dependencies, or revise documentation.
+
+If you are unsure, treat yourself as a normal user and ask before changing project files.
+\end{tcolorbox}

@@ -1,0 +1,24 @@
+\begin{tikzpicture}[font=\small]
+    \tikzset{
+        cefrbox/.style={rectangle, rounded corners=2pt, minimum width=1.65cm, minimum height=1.0cm, align=center, draw=LocalLingoBlue, fill=LocalLingoBlue!10},
+        activelevel/.style={cefrbox, fill=LocalLingoGreen!22, draw=LocalLingoGreen!80!black, line width=0.7pt},
+        futurelevel/.style={cefrbox, fill=gray!10, draw=gray!55}
+    }
+
+    \node[activelevel] (a1) at (0,0) {A1\\Beginner};
+    \node[activelevel] (a2) at (2.1,0) {A2\\Elementary};
+    \node[activelevel] (b1) at (4.2,0) {B1\\Independent};
+    \node[futurelevel] (b2) at (6.3,0) {B2\\Future};
+    \node[futurelevel] (c1) at (8.4,0) {C1\\Future};
+    \node[futurelevel] (c2) at (10.5,0) {C2\\Future};
+
+    \draw[locallingoflow] (a1) -- (a2);
+    \draw[locallingoflow] (a2) -- (b1);
+    \draw[locallingoflow, dashed, draw=gray!65] (b1) -- (b2);
+    \draw[locallingoflow, dashed, draw=gray!65] (b2) -- (c1);
+    \draw[locallingoflow, dashed, draw=gray!65] (c1) -- (c2);
+
+    \draw[LocalLingoGreen!80!black, thick, rounded corners=4pt] (-0.95,-0.75) rectangle (5.15,0.78);
+    \node[align=center, text=LocalLingoGreen!60!black, font=\small\bfseries] at (2.1,-1.15) {Implemented LocalLingo scope};
+    \node[align=center, text=gray!70, font=\scriptsize] at (8.4,-1.15) {Higher CEFR levels are outside the evaluated prototype};
+\end{tikzpicture}

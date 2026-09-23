@@ -1,0 +1,91 @@
+%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Datum: 2026-06-30 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/BOM.tex $
+% $Dateiname: BOM
+% $Version: 1.0 $
+%
+% !TeX spellcheck = de_DE/GB
+% !TeX program = pdflatex
+% !BIB program = biber/bibtex
+% !TeX encoding = utf8
+%
+%%%
+
+\chapter{Bill of Material}
+
+\subsection{Hardware Bill of Materials}
+
+The following hardware components are sufficient to execute the current LocalLingo project. The system is software-first, so the hardware requirements are limited to a standard personal development machine and the basic input devices required for local speech interaction.
+
+\begin{table}[H]
+	\centering
+	\renewcommand{\arraystretch}{1.8}
+	\begin{tabular}{|>{\centering\arraybackslash}m{4.2cm}|m{3.5cm}|m{1.7cm}|m{3.5cm}|m{2cm}|}
+		\hline
+		\textbf{Materials} & \textbf{Description} & \textbf{Quantity} & \textbf{Link} & \textbf{Price} \\
+		\hline
+		
+		\includegraphics[width=3.2cm]{Images/BomSbom/Laptop.png} &
+		A standard personal laptop or desktop capable of running the LocalLingo Python backend, local model runtimes, and report toolchain &
+		1 &
+		\href{https://www.amazon.de/HP-Display-i5-1334U-Graphics-Windows/dp/B0DNTL5ZZP}{Laptop} &
+		500 € to 1000 € \\
+		\hline
+		
+		\includegraphics[width=3.0cm]{Images/BomSbom/Keyboard.jpeg} &
+		Keyboard used for development work, report writing, and typed learner input &
+		1 &
+		\href{https://www.amazon.de/Logitech-G213-Gaming-Tastatur-Prodigy-RGB-Hintergrundbeleuchtung-Deutsches-Tastaturlayout/dp/B01L6L46LK}{Keyboard} &
+		29.58 € \\
+		\hline
+		
+		\includegraphics[width=3.0cm]{Images/BomSbom/Mouse.png} &
+		Mouse used for development, browser interaction, and UI testing &
+		1 &
+		\href{https://www.amazon.de/Logitech-USB-Nano-Empf%C3%A4nger-Batterielaufzeit-Rechtsh%C3%A4nder-Kompatibel/dp/B00552K0GM}{Mouse} &
+		7.49 € \\
+		\hline
+		
+	\end{tabular}
+	\caption{Hardware Bill of Materials}
+	\label{tab:bom-hardware}
+\end{table}
+
+\subsection{Laptop}
+
+The laptop is the primary hardware component used to execute LocalLingo. It provides the computational resources necessary for running the Python backend, the browser frontend, Ollama, the local ASR path, the local TTS path, and the \LaTeX{} deliverables.
+
+\begin{itemize}
+	\item Brand and Model: MacBook Pro / MacBook Air / comparable laptop or desktop
+	\item Processor: Apple Silicon preferred for the current MLX ASR path
+	\item RAM: Minimum 8GB, 16GB recommended
+	\item Storage: 512GB SSD recommended because local models and deliverables occupy noticeable space
+	\item Operating System: macOS is the most direct fit for the present repository state
+	\item Display: Full HD or higher for development and browser-based UI testing
+\end{itemize}
+
+\subsection{Keyboard}
+
+An external or integrated keyboard is required for normal development work and also supports the typed-input path when LocalLingo is used without a microphone.
+
+\begin{itemize}
+	\item Type: Integrated or external keyboard
+	\item Connectivity: Built-in, USB, or Bluetooth
+	\item Role in the project: development, terminal control, report writing, and typed learner input
+\end{itemize}
+
+\subsection{Mouse}
+
+A mouse or trackpad supports browser interaction, UI inspection, and general development tasks.
+
+\begin{itemize}
+	\item Type: Optical mouse or laptop trackpad
+	\item Connectivity: Built-in, USB receiver, or Bluetooth
+	\item Role in the project: frontend testing, browser use, and document editing
+\end{itemize}
+
+\subsection{Hardware Note}
+
+LocalLingo does not depend on custom embedded hardware, external sensors, or special lab equipment. The main practical requirement is a machine strong enough to run the local inference stack, especially the Ollama-served LLM and the speech components. The BOM is therefore included for completeness, but the project is constrained more by local runtime capacity than by specialized hardware procurement.

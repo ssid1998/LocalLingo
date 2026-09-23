@@ -1,0 +1,25 @@
+\tikzstyle{mainblock} = [rectangle, rounded corners=2pt, minimum width=3.15cm, minimum height=1.08cm, text centered, align=center, draw=LocalLingoBlue, fill=LocalLingoBlue!10]
+\tikzstyle{emphasisblock} = [mainblock, fill=LocalLingoBlue!16]
+\tikzstyle{riskblock} = [mainblock, draw=black!65, fill=black!8]
+\tikzstyle{flow} = [->, >=stealth, draw=LocalLingoBlue]
+\tikzstyle{riskflow} = [->, >=stealth, draw=black!65, dashed]
+\begin{tikzpicture}[scale=0.78, every node/.style={transform shape}]
+
+    \node (input) [mainblock] at (0,0) {Learner input\\speech or text};
+    \node (context) [mainblock] at (0,-1.55) {Learning context\\CEFR + mode};
+
+    \node (problem) [emphasisblock, minimum width=4.15cm, minimum height=1.35cm] at (5.2,-0.75) {Convert beginner German\\into useful structured\\tutor feedback};
+
+    \node (feedback) [mainblock] at (10.7,0.35) {Written feedback\\reply or correction};
+    \node (audio) [mainblock] at (10.7,-1.05) {Spoken feedback\\German TTS};
+    \node (storage) [mainblock] at (10.7,-2.45) {Progress trace\\local sessions};
+
+    \node (risk) [riskblock, minimum width=4.0cm] at (5.2,-2.85) {Quality risks\\ASR noise, invalid JSON,\\wrong correction, latency};
+
+    \draw [flow] (input.east) -- (problem.west);
+    \draw [flow] (context.east) -- (problem.west);
+    \draw [flow] (problem.east) -- (feedback.west);
+    \draw [flow] (problem.east) -- (audio.west);
+    \draw [flow] (problem.east) -- (storage.west);
+    \draw [riskflow] (risk.north) -- (problem.south);
+\end{tikzpicture}

@@ -1,0 +1,85 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/AppDeployment.tex $
+% $Version: 1.0 $
+%
+% Application deployment chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Application Deployment}
+\label{ch:application-deployment}
+
+\section{Application Description}
+
+The deployed LocalLingo application is a browser-based local tutor interface backed by a FastAPI server. Its purpose is not to expose every internal implementation detail to the learner. Its purpose is to make the local tutoring loop usable: speak or type German, receive structured feedback, hear a tutor response, and keep a local progress trace. In deployment terms, this is the actual user-facing surface of the project.
+
+The important boundary is that deployment here means running the whole local product, not only running one model. The browser frontend, backend routes, startup scripts, local LLM runtime, TTS route, and SQLite storage all participate in the deployed application state.
+
+Figure~\ref{fig:app-deployment-entry-ui} shows the first visible deployment layer for the learner. The application starts with practice-mode selection and CEFR-level selection, because these two choices determine which local tutoring path and which prompt constraints will be used in the later turn.
+
+\section{Structure}
+
+The deployed structure is centered on one FastAPI process that serves both the browser frontend and the backend API routes. The frontend is static, but the tutoring behavior is dynamic and depends on the local model services and the progress database. This structure is intentionally compact because the project targets local reproducibility rather than distributed deployment.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Structure of the deployed LocalLingo application.}
+    \label{tab:app-deployment-structure}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.20\textwidth}p{0.28\textwidth}X}
+        \toprule
+        Layer & Main location & Deployment role \\
+        \midrule
+        Startup layer & \PATH{start.sh}, \PATH{stop.sh} & Controls local startup, restart, and shutdown behavior. \\
+        Application layer & \PATH{Code/backend/app/main.py} & Serves the UI and coordinates all runtime routes. \\
+        Frontend layer & \PATH{Code/frontend/} & Provides the learner-facing browser experience. \\
+        Model-service layer & \PATH{Code/backend/app/services/} & Executes local ASR, tutor inference, dictionary lookup, and TTS calls. \\
+        Persistence layer & \PATH{Code/data/progress.sqlite3} & Stores learner sessions, conversation turns, and repeat attempts. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Idea}
+
+The deployment idea is local integration rather than cloud orchestration. LocalLingo is meant to be started by one user on one machine with the required local runtimes available. That makes the application easy to inspect and easy to align with the report: the same machine that runs the browser interface also runs the ASR, tutoring, TTS, and SQLite layers.
+
+This design has a direct consequence for the report. Deployment quality is judged mainly by startup clarity, runtime coherence, and visible learner behavior, not by container scaling, remote infrastructure, or multi-user orchestration.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ProductUI/modeselection.png}
+        \caption{Practice-mode entry screen.}
+        \label{fig:app-deployment-mode-selection}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ProductUI/levelselection.png}
+        \caption{CEFR-level selection screen.}
+        \label{fig:app-deployment-level-selection}
+    \end{subfigure}
+    \caption{Deployed LocalLingo browser entry flow before the learner starts an actual tutoring turn.}
+    \label{fig:app-deployment-entry-ui}
+\end{figure}
+
+\section{Deployment Flow Chart}
+
+Figure~\ref{fig:app-deployment-flow-locallingo} summarizes the deployed runtime path. It shows the key fact that the user does not interact with the model services directly. The user interacts with the browser interface, while the backend coordinates the selected local stack and writes the resulting learner evidence into SQLite.
+
+\begin{figure}[htbp]
+    \centering
+    \input{tikz/ApplicationDeployment/DeploymentFlow.tikz}
+    \caption{Deployed LocalLingo runtime flow from startup scripts to browser UI, local model services, and SQLite storage.}
+    \label{fig:app-deployment-flow-locallingo}
+\end{figure}
+
+\section{ML Pipeline in Deployment}
+
+In deployment, the machine-learning pipeline is not a training pipeline. It is an inference pipeline that runs inside the application state. Spoken input is sent to ASR, the resulting transcript is passed to the tutor route together with CEFR level and mode, the tutor response is optionally spoken by TTS, and the resulting session data is stored locally. This is the same logical flow described earlier in the report, but here the emphasis is operational: how that flow remains usable as a deployed application.
+
+The most important deployment consequence of this pipeline is that each stage has one narrow contract. ASR returns a transcript, the tutor route returns structured fields, and TTS returns WAV audio. Because of that, the deployed application can fail in identifiable ways instead of collapsing into one uninterpretable error state. That is a practical advantage of the modular design for LocalLingo.

@@ -1,0 +1,101 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/KDDDocDev.tex $
+% $Version: 1.0 $
+%
+% KDD developer documentation chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{KDD Developer Documentation}
+\label{ch:kdd-developer-documentation}
+
+\section{Structure}
+
+From a KDD-oriented developer perspective, the project is structured around one repeating learner-turn pipeline rather than around disconnected features. The repository separates:
+
+\begin{itemize}
+    \item data and content resources;
+    \item preprocessing and transformation logic in the backend;
+    \item local model invocation;
+    \item frontend rendering;
+    \item persistent history and evaluation evidence.
+\end{itemize}
+
+\section{Idea}
+
+The main developer idea is to keep the KDD stages visible in code. Each stage should be inspectable:
+
+\begin{enumerate}
+    \item data selection chooses the learner turn and relevant local resources;
+    \item data processing normalizes the request and validates mode metadata;
+    \item transformation builds the tutor prompt and expected response structure;
+    \item data mining runs ASR, LLM, and TTS;
+    \item evaluation and storage persist the result for later inspection.
+\end{enumerate}
+
+This makes the code easier to explain and to debug than a single opaque audio-to-audio loop.
+
+\section{Flow Charts}
+
+\begin{figure}[htbp]
+    \centering
+    \input{tikz/ApplicationDevelopment/DocDev/DeveloperFlow.tikz}
+    \caption{Developer-oriented flow of the LocalLingo repository and runtime stack.}
+    \label{fig:kdd-docdev-flow}
+\end{figure}
+
+\section{Notation}
+
+The report uses a consistent mapping between repository notation and KDD stages:
+
+\begin{itemize}
+    \item \PATH{Code/data/} for selected and persisted data resources;
+    \item \PATH{Code/backend/app/main.py} for request entry and routing;
+    \item \PATH{services/*.py} for stage-specific transformation and inference logic;
+    \item \PATH{Code/frontend/} for presentation and interaction logic;
+    \item internal project notes for implementation evidence and comparison records.
+\end{itemize}
+
+\section{Completeness}
+
+The current developer documentation is complete enough to explain the implemented product path, but not every planned extension is fully documented. Conversation, correction, and vocabulary modes are covered by the current code and notes. Deferred or historical ideas such as larger roleplay sets, more TTS alternatives, or deeper grammar-mode expansion remain partial.
+
+\section{Program Structure}
+
+The program structure mirrors the KDD flow:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Program structure viewed through KDD stages.}
+    \label{tab:kdd-docdev-program-structure}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.15\textwidth}p{0.40\textwidth}X}
+        \toprule
+        KDD stage & Main code area & Implementation role \\
+        \midrule
+        Selection & \PATH{main.py}, \PATH{frontend/app.js} & Receives learner mode, CEFR level, input text, and content requests. \\
+        Processing & \PATH{mlx\_asr.py}, request validation, dictionary loading & Normalizes input and loads required resources. \\
+        Transformation & \PATH{llm\_tutor.py}, schemas & Builds prompts, expected fields, and validated response models. \\
+        Mining & ASR, Ollama, Chatterbox services & Performs local model inference. \\
+        Evaluation /\newline Monitoring & \PATH{db.py}, stats/history endpoints, internal docs & Stores results and supports inspection. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Names}
+
+A few developer-facing names are especially important because they anchor the KDD mapping in the actual code:
+
+\begin{itemize}
+    \item \PYTHON{free\_conversation}
+    \item \PYTHON{pronunciation\_correction}
+    \item \PYTHON{vocabulary\_practice}
+    \item \PYTHON{mlx\_whisper}
+    \item \PYTHON{ollama\_openeurollm}
+    \item \PYTHON{chatterbox}
+\end{itemize}
+
+These names are not cosmetic. They define the active runtime path, the response logic, and the stored session semantics across the LocalLingo application.

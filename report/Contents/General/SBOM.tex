@@ -1,0 +1,158 @@
+%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Datum: 2026-06-30 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/SBOM.tex $
+% $Dateiname: SBOM
+% $Version: 1.0 $
+%
+% !TeX spellcheck = de_DE/GB
+% !TeX program = pdflatex
+% !BIB program = biber/bibtex
+% !TeX encoding = utf8
+%
+%%%
+
+\chapter{SBOM}
+
+\subsection{Software Bill of Materials}
+
+The software environment used in LocalLingo supports local speech transcription, local tutor generation, local text-to-speech output, browser delivery, and reproducible development. The tools listed below form the practical software base used for implementing and running the current project.
+
+\begin{table}[h]
+	
+	\centering
+	\begin{tabular}{|
+			>{\centering\arraybackslash}m{3cm}|
+			>{\raggedright\arraybackslash}m{7cm}|
+			>{\centering\arraybackslash}m{2cm}|
+			>{\centering\arraybackslash}m{2cm}|}
+		\hline
+		
+		\textbf{Software} &
+		\textbf{Description} &
+		\textbf{Quantity} &
+		\textbf{Price} \\
+		\hline
+		
+		\includegraphics[width=1.2cm]{Images/BomSbom/VSCode.png} &
+		Lightweight and extensible source code editor used for Python development, debugging, TikZ editing, and report work. &
+		1 & Free \\
+		\hline
+		
+		\includegraphics[width=1.2cm]{Images/BomSbom/Python.png} &
+		Primary programming language used for the FastAPI backend, scripts, evaluation helpers, and local runtime integration. &
+		1 & Free \\
+		\hline
+		
+		\includegraphics[width=1.5cm]{Images/BomSbom/Git.png} &
+		Distributed version control system used to track code, report, poster, manual, and presentation changes. &
+		1 & Free \\
+		\hline
+		
+		\includegraphics[width=1.2cm]{Images/BomSbom/GitHub.png} &
+		Online platform used to host the repository and coordinate the project deliverables and review history. &
+		1 & Free \\
+		\hline
+		
+		\includegraphics[width=1.2cm]{Images/BomSbom/ScikitLearn.png} &
+		Representative image for the Python package layer used in LocalLingo, including FastAPI, Pydantic, MLX Whisper support, audio handling, and evaluation-side dependencies. &
+		1 & Free \\
+		\hline
+	\end{tabular}
+	
+	\caption{Software Bill of Materials}
+	\label{tab:sbom-software}
+	
+\end{table}
+
+\subsection{Python Environment}
+
+Python is the primary programming language used in LocalLingo. It provides the runtime used by the backend application, the scripts, and the software glue around the local model stack.
+
+\begin{itemize}
+	\item Python Version: Python 3.11 or later
+	\item Package Manager: pip
+	\item Libraries Used:
+	\begin{itemize}
+		\item FastAPI -- Web application and API routing
+		\item Uvicorn -- ASGI server runtime
+		\item Pydantic -- Request and response validation
+		\item mlx-whisper -- Current local ASR path
+		\item llama-cpp-python -- Installed support dependency in the tutor-service environment
+		\item soundfile -- Audio file handling
+	\end{itemize}
+\end{itemize}
+
+\subsection{Project Dependencies}
+
+The complete set of Python dependencies is recorded in \FILELOC{Code/requirements.txt}. This file documents the direct Python packages required by the current LocalLingo repository. Listing~\ref{lst:requirements-txt-locallingo} reproduces the current dependency list.
+
+\begin{Python}[caption={Project dependencies from \texttt{Code/requirements.txt}}, label={lst:requirements-txt-locallingo}]
+fastapi==0.124.2
+uvicorn[standard]==0.38.0
+python-multipart==0.0.21
+pydantic==2.12.5
+mlx-whisper==0.4.3
+llama-cpp-python==0.3.23
+neutts==0.1.2
+soundfile>=0.12.1
+\end{Python}
+
+Table~\ref{tab:dependency-descriptions-locallingo} gives a short description of each dependency and its role in the current project.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Description of Python dependencies used in LocalLingo.}
+	\label{tab:dependency-descriptions-locallingo}
+	\begin{tabular}{p{3.0cm}p{10.0cm}}
+		\hline
+		\textbf{Package} & \textbf{Role in the project} \\
+		\hline
+		\texttt{fastapi} & Defines the backend application and API endpoints such as transcription, tutoring, TTS, history, and statistics \\
+		\texttt{uvicorn[standard]} & Runs the ASGI server used to serve the LocalLingo backend \\
+		\texttt{python-multipart} & Supports form and file uploads for speech and text request handling \\
+		\texttt{pydantic} & Validates request and response contracts such as tutor feedback and session records \\
+		\texttt{mlx-whisper} & Provides the current speech-to-text runtime path for spoken learner input \\
+		\texttt{llama-cpp-python} & Remains installed in the tutor environment as part of the model-service setup \\
+		\texttt{neutts} & Present in the current dependency file as part of the speech-runtime environment \\
+		\texttt{soundfile} & Supports audio reading and WAV-related handling \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\textbf{Dependency note:} The Python dependency file is only one part of the software setup. The LocalLingo runtime also depends on Ollama for serving \texttt{jobautomation/OpenEuroLLM-German}, local model downloads, a browser for the frontend, and the host operating system.
+
+\subsection{Visual Studio Code (VS Code)}
+
+Visual Studio Code is used as the primary development environment for LocalLingo.
+
+\begin{enumerate}
+	
+	\item User Interface: VS Code provides a practical editing environment for Python, JavaScript, and \LaTeX{} files.
+	
+	\item Extensions and Marketplace: Extensions support Python editing, LaTeX compilation, and repository work.
+	
+	\item Integrated Terminal: Developers can run startup scripts, Python checks, and build commands directly in the editor.
+	
+	\item IntelliSense: Provides code completion and parameter hints during backend and script development.
+	
+	\item Debugging Support: Helps inspect backend behavior and runtime issues.
+	
+	\item Version Control Integration: Built-in Git integration supports repository management during report and code development.
+	
+\end{enumerate}
+
+\subsection{Version Control and Documentation}
+
+Version control is implemented using Git and GitHub. All project code, scripts, configuration files, and report deliverables are stored in a structured repository.
+
+The repository includes:
+
+\begin{itemize}
+	\item source code for the backend, frontend, and local model-service integration;
+	\item documentation describing setup, evaluation, and project structure; and
+	\item configuration files specifying software dependencies and startup behavior.
+\end{itemize}
+
+This documentation helps keep the LocalLingo environment reproducible and makes the implemented stack auditable for the report.

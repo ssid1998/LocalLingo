@@ -1,0 +1,195 @@
+\chapter{ASR Model: Whisper via MLX-Compatible Runtime}
+\label{sec:model-asr}
+
+\section{Model Name and Role}
+\label{subsec:asr-role}
+
+The ASR layer is the spoken entry point of LocalLingo. Its task is speech-to-text: it converts a learner utterance into a transcript that the tutor model can inspect, correct, store, and later compare during repeat practice. In the current LocalLingo runtime this role is implemented by \texttt{MLXWhisperASRService} in \PATH{Code/backend/app/services/mlx\_asr.py}. The frozen backend identifier is \texttt{mlx\_whisper}, and the default model path in code is \texttt{mlx-community/\allowbreak whisper-large-v3-turbo}.
+
+That detail matters for the report. LocalLingo does not use ASR as a generic black-box browser feature. The transcript is a first-class learning artifact: it becomes the input to \PATH{/api/tutor}, the \texttt{raw\_transcript} column in SQLite, and the visible basis for sentence correction. A wrong transcript can therefore become a wrong teaching signal.
+
+\section{Model Lineage and Source}
+\label{subsec:asr-lineage}
+
+Whisper originates from OpenAI's multilingual encoder-decoder ASR work on large-scale weak supervision~\cite{Radford:2023,OpenAIWhisper:2022,OpenAIWhisperModelCard:2022}. The model card states that the Whisper family is trained for both automatic speech recognition and speech translation, and that the released series includes multiple sizes, with \texttt{large} at 1.55B parameters and \texttt{turbo} at 798M parameters~\cite{OpenAIWhisperModelCard:2022}. The same model card reports 680,000 hours of audio-text supervision collected from the internet across 98 languages~\cite{OpenAIWhisperModelCard:2022}. That scale explains why Whisper is useful here: LocalLingo can rely on a pretrained multilingual ASR family instead of collecting or training a project-specific learner-speech corpus.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{DomainKnowledge/ASR/WhisperApproach.png}
+    \caption{Whisper multitask training format and encoder-decoder overview. The figure shows how one model family is trained for transcription, translation, language identification, and timestamped decoding~\cite{OpenAIWhisper:2022}.}
+    \label{fig:asr-whisper-approach}
+\end{figure}
+
+The MLX part is not the origin of the model family. It is the Apple-Silicon-oriented runtime and packaging layer that allows the LocalLingo backend to call Whisper locally through \texttt{mlx\_whisper}~\cite{MLXWhisper:2026}. This separation is important for correct terminology in the report:
+
+\begin{table}[htbp]
+    \centering
+    \caption{ASR model-family and runtime layers in LocalLingo.}
+    \label{tab:asr-family-runtime}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.29\textwidth}X}
+        \toprule
+        Layer & Current or relevant artifact & Role in LocalLingo \\
+        \midrule
+        Base model family & OpenAI Whisper & Provides the multilingual speech-to-text model family and training basis~\cite{Radford:2023,OpenAIWhisperModelCard:2022}. \\
+        Apple-Silicon runtime & \texttt{mlx-whisper} with MLX-compatible packaging & Makes local Whisper inference practical on the project Mac hardware~\cite{MLXWhisper:2026}. \\
+        German candidate & \texttt{primeline/whisper-large-v3-german} & German fine-tune of Whisper large-v3; relevant as the first German-specialized checkpoint in the lineage~\cite{PrimelineWhisperGerman:2026}. \\
+        MLX German candidate & \texttt{mlx-community/whisper-large-v3-turbo-german-f16} & MLX conversion of the newer Primeline turbo-German checkpoint~\cite{PrimelineWhisperTurboGerman:2026,MLXWhisperGermanF16:2026}. \\
+        Frozen default & \texttt{mlx-community/whisper-large-v3-turbo} & Actual default path used by the current LocalLingo backend. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The German checkpoint lineage is straightforward and should be stated explicitly:
+
+\begin{table}[htbp]
+    \centering
+    \caption{German Whisper checkpoint lineage relevant to LocalLingo.}
+    \label{tab:asr-german-lineage}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.28\textwidth}p{0.26\textwidth}X}
+        \toprule
+        Checkpoint & Base model & Notes \\
+        \midrule
+        \texttt{primeline/whisper-large-v3-german} & \texttt{openai/whisper-large-v3} & First German-specialized large-v3 fine-tune in the chain~\cite{PrimelineWhisperGerman:2026}. \\
+        \texttt{primeline/whisper-large-v3-turbo-german} & \texttt{primeline/whisper-large-v3-german} & Newer turbo-sized German fine-tune with explicit WER comparison on \texttt{flozi00/asr-german-mixed-evals}~\cite{PrimelineWhisperTurboGerman:2026}. \\
+        \texttt{mlx-community/whisper-large-v3-turbo-german-f16} & \texttt{primeline/whisper-large-v3-turbo-german} & MLX conversion of the Primeline turbo-German checkpoint in float16~\cite{MLXWhisperGermanF16:2026}. \\
+        \texttt{mlx-community/whisper-large-v3-turbo} & \texttt{openai/whisper-large-v3-turbo} & Current frozen LocalLingo default in code and stack notes. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+This distinction matters. LocalLingo currently ships the generic MLX turbo checkpoint. The German fine-tuned variants were evaluated and documented, but they are not the frozen default runtime.
+
+\section{Why This Model Fits LocalLingo}
+\label{subsec:asr-fit}
+
+LocalLingo needs ASR that is multilingual enough to tolerate mixed beginner behavior while still being strong enough for short German correction turns. Whisper fits that requirement better than a narrow command-style recognizer because the tutoring domain contains pauses, restarts, wrong articles, partial words, code-switching, and accent variation. This is exactly the kind of setting where a weakly supervised large-scale multilingual ASR family is practically valuable~\cite{Radford:2023}.
+
+The pedagogical constraint is stricter than ordinary dictation. In a language tutor, transcription errors are not only usability defects. They can directly alter grammar feedback. If the ASR output changes a pronoun, article, or verb ending, the learner may receive a correction for a sentence they never intended to say. Research on speech technology for second-language learning supports this caution: recognition quality must be judged together with its effect on learner feedback and practice quality~\cite{Neri:2002,Neri:2003}.
+
+\section{Integration in the Repository}
+\label{subsec:asr-integration}
+
+The implementation is intentionally thin but important. \PATH{Code/backend/app/services/asr.py} defines the \texttt{ASRResult} structure. \PATH{Code/backend/app/services/mlx\_asr.py} calls \texttt{mlx\_whisper.transcribe()}, exposes the transcript, returns the detected language in a note string, and keeps the backend identifier stable as \texttt{mlx-whisper-bilingual}. \PATH{Code/backend/app/main.py} exposes \PATH{POST /api/transcribe}, writes uploaded audio to a temporary file, calls the ASR service, removes the temporary file, and returns JSON with \texttt{transcript}, \texttt{engine}, and \texttt{note}.
+
+The ASR service is also reused indirectly by \PATH{POST /api/tutor}. That route calls \texttt{asr\_service.transcribe(transcript)} even for typed input. This is not wasted indirection. It lets one code path normalize manual transcripts, preserve a stable \texttt{ASRResult} contract, and later extend ASR-aware behavior without splitting the tutor path into separate spoken and typed implementations.
+
+\section{Installation and Usage}
+\label{subsec:asr-installation}
+
+The report should focus on the Apple-Silicon-oriented MLX setup because that is the setup path most relevant to the LocalLingo runtime and to the German MLX checkpoint discussed in the Hugging Face model card.
+
+The required setup steps are:
+
+\begin{Python}[caption={MLX Whisper German setup from the MLX examples repository}, label={lst:asr-mlx-whisper-setup}]
+## Clone the official MLX examples repository.
+git clone https://github.com/ml-explore/mlx-examples.git
+## Change into the Whisper example directory.
+cd mlx-examples/whisper/
+## Install the Python dependencies required by the example.
+pip install -r requirements.txt
+\end{Python}
+
+A user experiences this layer by starting \SHELL{./start.sh}, opening the local browser interface, recording a sentence, and reading the transcript shown by the frontend. A developer can inspect the stack through \PATH{/health} and directly test \PATH{/api/transcribe}.
+
+\section{Inputs, Outputs, and Runtime Parameters}
+\label{subsec:asr-input-output}
+
+The spoken input is an uploaded audio file from the browser. The direct Whisper-family output is a transcription string plus metadata such as the detected language or decoding notes. In LocalLingo, that raw output is normalized into the backend contract with \texttt{transcript}, \texttt{engine}, and \texttt{note}.
+
+The most important runtime control is not beam-search tuning or low-level decoding strategy. It is task-level language handling. In correction mode, \PATH{main.py} passes \texttt{language="de"} to \texttt{transcribe\_audio()} so that short beginner German phrases are less likely to be misdetected as another language. In conversation mode, language detection remains automatic so that beginner learners can mix English support and German practice in one turn.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Current ASR controls in LocalLingo.}
+    \label{tab:asr-runtime-controls}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}p{0.28\textwidth}X}
+        \toprule
+        Control point & Current implementation & Effect in the tutor pipeline \\
+        \midrule
+        Model path & \texttt{ASR\_MODEL\_PATH}, default \texttt{mlx-community/\allowbreak whisper-large-v3-turbo} & Selects the exact MLX Whisper checkpoint. \\
+        Task type & \texttt{task="transcribe"} & Keeps the backend in transcription mode rather than translation mode. \\
+        Language hint & \texttt{language="de"} in correction mode & Reduces ambiguity for short beginner German utterances. \\
+        Manual fallback & \texttt{transcribe()} returns \texttt{manual-transcript} for typed input & Allows one stable tutor path for spoken and typed turns. \\
+        Output contract & \texttt{ASRResult(transcript, engine, note)} & Makes downstream logging, debugging, and frontend rendering explicit. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Evaluated Use in LocalLingo}
+\label{subsec:asr-evaluated-use}
+
+The strongest LocalLingo evidence for ASR is operational rather than benchmark-style. The internal handoff and testing notes all record the current stack as \texttt{mlx\_whisper} with \texttt{mlx-community/whisper-large-v3-turbo}. The comparison notes also document that the team actively considered the German-specific Primeline and MLX-converted German checkpoints during selection, but those remain comparison artefacts rather than the current default runtime.
+
+That distinction is important for the report. It is reasonable to say that LocalLingo integrates Whisper-family local ASR and that German-specialized variants were studied. It would not be correct to state that the frozen product currently ships the Primeline-based German fine-tune by default.
+
+\section{Training Data and Model Background}
+\label{subsec:asr-training-background}
+
+Whisper's model-card background is directly relevant because LocalLingo inherits the strengths and limits of that training setup. The family was trained on 680,000 hours of weakly supervised audio-text data from the internet, with 65\% English audio plus English transcripts, about 18\% non-English audio paired with English translations, and about 17\% non-English audio paired with same-language transcripts across 98 languages~\cite{OpenAIWhisperModelCard:2022}. This explains both the multilingual robustness and the uneven cross-language behavior documented by OpenAI.
+
+The German-specialized checkpoints add a second layer of adaptation. The Primeline large-v3 German card states that it is a German fine-tune of Whisper large-v3 and lists a newer turbo-German successor~\cite{PrimelineWhisperGerman:2026}. The turbo-German card attaches the model directly to two Hugging Face datasets: \texttt{flozi00/asr-german-mixed} for training and \texttt{flozi00/asr-german-mixed-evals} for evaluation~\cite{PrimelineWhisperTurboGerman:2026}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{German fine-tuning data and evaluation artifacts referenced by the Primeline and MLX model pages.}
+    \label{tab:asr-german-datasets}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.30\textwidth}p{0.18\textwidth}X}
+        \toprule
+        Artifact & Scale shown on page & Relevance \\
+        \midrule
+        \texttt{flozi00/asr-german-mixed} & 980k rows; 970k train / 9.8k test & German mixed-source ASR corpus. The dataset viewer shows examples sourced from \texttt{common\_voice\_19\_0}, \texttt{Tuda-De}, and multilingual LibriSpeech~\cite{ASRGermanMixed:2026}. \\
+        \texttt{flozi00/asr-german-mixed-evals} & about 9.02k rows & Evaluation set used by the Primeline turbo-German page for model-to-model WER comparison~\cite{ASRGermanMixedEvals:2026}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The turbo-German model card is also the most concrete source for benchmark-style evidence. On its reported evaluation table, \texttt{primeline/whisper-large-v3-turbo-german} scores 2.62 WER overall on \texttt{asr-german-mixed-evals}, compared with 2.76 for \texttt{primeline/whisper-large-v3-german}, 3.28 for \texttt{openai/whisper-large-v3}, and 3.64 for \texttt{openai/whisper-large-v3-turbo}~\cite{PrimelineWhisperTurboGerman:2026,ASRGermanMixedEvals:2026}. For this report, that is the clearest published reason to treat the German fine-tunes as serious candidates rather than cosmetic renames.
+
+\section{Performance and Limitations}
+\label{subsec:asr-limitations}
+
+Whisper's strengths are the same reasons it is attractive for LocalLingo: broad multilingual training, better robustness than many earlier ASR baselines, and practical zero-shot behavior across many languages~\cite{OpenAIWhisperModelCard:2022}. The weaknesses also carry over. The model card explicitly warns about hallucinated text, uneven performance across languages and accents, and repetition behavior linked to sequence-to-sequence decoding~\cite{OpenAIWhisperModelCard:2022}. In a tutoring system, these are not abstract concerns:
+
+\begin{itemize}
+    \item a hallucinated noun or pronoun can create a false grammar error;
+    \item accent or dialect sensitivity can penalize learner speech that is pedagogically valid;
+    \item short A1 utterances are especially vulnerable because one wrong word can change the entire correction target.
+\end{itemize}
+
+The LocalLingo mitigation is narrow but pragmatic: keep the ASR contract inspectable, surface the backend note, pass a German hint in correction mode, and avoid claiming more than integration evidence. The current report should therefore present ASR as a strong local component, not as a fully validated learner-speech assessment engine.
+
+\section{Example Code or Output}
+\label{subsec:asr-example}
+
+The direct usage example that is most useful in the report is the MLX-style German variant, matching the model card example for the checkpoint discussed above:
+
+\begin{Python}[caption={Minimal MLX Whisper German Python usage}, label={lst:asr-mlx-whisper-python}]
+## Import the MLX Whisper transcription helper.
+import mlx_whisper
+
+## Run German ASR with the MLX-converted Whisper checkpoint.
+result = mlx_whisper.transcribe(
+    "test.mp3",
+    path_or_hf_repo="mlx-community/whisper-large-v3-turbo-german-f16",
+)
+## Print the full transcription result dictionary.
+print(result)
+\end{Python}
+
+LocalLingo does not stop there because direct raw transcription is not enough for a tutor application. The project wraps Whisper for four reasons:
+
+\begin{enumerate}
+    \item it must return a stable \texttt{ASRResult} object instead of a runtime-specific dictionary;
+    \item it must support typed input through the same downstream tutor path;
+    \item it must expose \PATH{/api/transcribe} as a local HTTP contract for the browser frontend;
+    \item it must carry enough metadata to debug language detection and empty transcripts.
+\end{enumerate}
+
+\section{Further Reading}
+\label{subsec:asr-reading}
+
+The best reading path for this chapter is layered. The Whisper paper and model card explain the model family, training scale, and limitations~\cite{Radford:2023,OpenAIWhisperModelCard:2022}. The OpenAI repository shows the reference implementation~\cite{OpenAIWhisper:2022}. The Primeline and MLX Community German model cards are useful for understanding German-specialized Whisper variants that were relevant during project selection~\cite{PrimelineWhisperGerman:2026,MLXWhisperGermanF16:2026}. Finally, the MLX Whisper ecosystem documentation explains why local Apple-Silicon deployment is practical in this project~\cite{MLXWhisper:2026}.

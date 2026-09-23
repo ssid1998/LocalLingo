@@ -1,0 +1,97 @@
+\chapter{Installation and First Launch}
+\label{ch:installation}
+
+This chapter explains how to prepare a device for LocalLingo. The steps are written for a user who has the project folder and wants to run the application locally.
+
+\section{Before You Start}
+
+Prepare the following:
+
+\begin{itemize}
+    \item an Apple Silicon Mac for the full submitted version,
+    \item at least 30 GB of free storage,
+    \item a microphone and speakers or headphones,
+    \item an internet connection for the first setup,
+    \item the project folder \FILE{06-LocalLLMAgent}.
+\end{itemize}
+
+\begin{tcolorbox}[colback=orange!5!white, colframe=orange!75!black, title=Device Requirement]
+For a normal reproduction of the project, use an Apple Silicon Mac. This avoids speech setup problems that can occur on unsupported devices.
+\end{tcolorbox}
+
+\section{Install Required Tools}
+
+Install the following tools before starting LocalLingo:
+
+\begin{itemize}
+    \item Git,
+    \item Python 3.11 or newer,
+    \item Ollama,
+    \item a modern browser such as Safari, Chrome, or Firefox.
+\end{itemize}
+
+On macOS, Homebrew can install the command-line tools:
+
+\begin{lstlisting}[language=bash]
+brew install git python ollama
+\end{lstlisting}
+
+\section{Prepare the Project Folder}
+
+Open a terminal and move into the project folder:
+
+\begin{lstlisting}[language=bash]
+cd /path/to/06-LocalLLMAgent
+\end{lstlisting}
+
+Create and prepare the Python environment:
+
+\begin{lstlisting}[language=bash]
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r Code/requirements.txt
+pip install -U mlx-audio
+\end{lstlisting}
+
+These commands only need to be completed once on a new device, unless the environment is deleted.
+
+\section{Prepare the Local Tutor Model}
+
+LocalLingo needs the local tutor model to be available in Ollama. Start Ollama, then run:
+
+\begin{lstlisting}[language=bash]
+ollama pull jobautomation/OpenEuroLLM-German
+ollama list
+\end{lstlisting}
+
+The second command should show the German tutor model in the list. If it does, continue to the next section.
+
+\section{Start LocalLingo for the First Time}
+
+From the project folder, run:
+
+\begin{lstlisting}[language=bash]
+./start.sh
+\end{lstlisting}
+
+Wait until the terminal shows that the server is running. Then open this address in the browser:
+
+\begin{lstlisting}
+http://localhost:8000
+\end{lstlisting}
+
+\begin{tcolorbox}[colback=green!5!white, colframe=green!75!black, title=Successful First Launch]
+The setup is successful when:
+\begin{itemize}
+    \item the LocalLingo page opens in the browser,
+    \item the CEFR level buttons are visible,
+    \item the Conversation, Correction, and Vocabulary modes are visible,
+    \item typed input works,
+    \item microphone access can be allowed by the browser.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Windows and Other Devices}
+
+Windows or non-Apple-Silicon devices are not the recommended target for the full submitted version. They can still be used to inspect files or read the documentation, but the full speech experience may not work without technical changes. For normal use, follow this manual on an Apple Silicon Mac.

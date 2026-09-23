@@ -1,0 +1,60 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/GeneralAspects.tex $
+% $Version: 1.0 $
+%
+% General aspects chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{General Aspects}
+\label{ch:general-aspects}
+
+\section{Completeness}
+
+LocalLingo is complete at the prototype level defined by this report. The project includes a browser interface, local ASR, a local tutor LLM, local TTS, SQLite progress storage, vocabulary resources, startup scripts, and the report-side explanation of how these parts work together. The implemented system is therefore more than an isolated model demo.
+
+At the same time, completeness must be stated with the correct boundary. The project is not complete as a production product, a full pedagogical study, or a broad deployment package for many machines. What is complete is the local tutoring loop described throughout the report: learner input, ASR, tutor response, TTS playback, and progress persistence.
+
+\section{Components and Modules}
+
+The project is built from a small number of modules with clear ownership boundaries. The frontend handles browser interaction and rendering, the FastAPI backend owns the routes and response contracts, the service layer wraps ASR, tutor, and TTS behavior, and the SQLite layer stores learner evidence. This separation is important because it keeps the system inspectable and allows the report to explain each layer without turning the whole application into one opaque block.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main LocalLingo components and their roles.}
+    \label{tab:general-aspects-components}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.28\textwidth}X}
+        \toprule
+        Component & Main location & Role in the product \\
+        \midrule
+        Browser frontend & \PATH{Code/frontend/} & Collects learner input, renders feedback cards, plays spoken tutor output, and exposes the three visible modes. \\
+        FastAPI application & \PATH{Code/backend/app/main.py} & Serves the frontend and exposes the ASR, tutor, TTS, history, stats, and vocabulary routes. \\
+        Service layer & \PATH{Code/backend/app/services/} & Wraps local ASR, tutor prompting and parsing, dictionary lookups, and TTS execution. \\
+        SQLite layer & \PATH{Code/backend/app/db.py} & Stores sessions, repeat attempts, and conversation turns. \\
+        Learning resources & \PATH{Code/data/} & Provide vocabulary and dictionary support data for the learner workflows. \\
+        Startup scripts & repository root & Start, restart, and stop the local runtime deterministically. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Scope}
+
+The current project scope is narrow by design. LocalLingo focuses on A1--B1 German learning support with three user-facing modes: conversation, correction, and vocabulary practice. It does not attempt to become a general-purpose tutoring platform, a classroom management system, or a speech foundation-model benchmark.
+
+This narrow scope is useful. It keeps the evaluation question concrete, the runtime manageable on local hardware, and the report aligned with what the repository actually contains. Features such as broader roleplay flows, larger learner datasets, or richer automated assessment remain possible extensions rather than hidden assumptions.
+
+\section{Relevance}
+
+The project is relevant because it combines several topics that are usually discussed separately: language-learning feedback, local AI execution, structured LLM control, and progress persistence. For beginner learners, the practical value is immediate feedback without requiring a cloud tutoring workflow for each turn. For the software-engineering side of the report, the value is that the system demonstrates how a local-first AI application can be assembled from specialized model stages rather than one monolithic model call.
+
+The report should keep that relevance grounded. LocalLingo matters because it is an implemented local tutor prototype with inspectable internals and a clear user task, not because it claims to solve language learning in general.
+
+\section{Images and Diagrams}
+
+The report uses images and diagrams as explanatory tools, not decoration. The strongest visuals in LocalLingo are the project-made TikZ diagrams for the tutor loop, the KDD framing, and the deployment path, together with a small number of concrete model or interface images where they add direct evidence. This is the right balance for the project because the reader needs to understand structure, flow, and artifact boundaries more than visual branding.
+
+For these later chapters, deployment and monitoring diagrams are especially useful because they make the local runtime easier to inspect at a glance. The report should continue to prefer project-made figures that explain ASR, tutoring, TTS, storage, and startup flow directly, instead of generic screenshots that do not clarify the architecture.

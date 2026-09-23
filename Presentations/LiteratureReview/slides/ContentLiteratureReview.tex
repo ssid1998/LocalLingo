@@ -1,0 +1,395 @@
+%%%%%%
+%
+% $Author: Siddhanth Sharma $
+% $Datum: 2026-06-25 $
+% $Pfad: 06-LocalLLMAgent/Presentations/LiteratureReview/slides/ContentLiteratureReview.tex $
+% $Version: 1.1 $
+%
+%
+% !TeX encoding = utf8
+% !TeX root = Rename
+%
+%%%%%%
+
+\Mysection{Attention Is All You Need}
+
+\STANDARD{Description}
+{
+	Vaswani et al. \cite{Vaswani:2017} introduce the Transformer architecture, replacing recurrent sequence modeling with self-attention mechanisms. This paper is one of the central foundations of today's LLM ecosystem: modern instruction-following chat models, multilingual tutor models, and many sequence-to-sequence systems build on the Transformer idea that tokens can attend to other tokens directly. The paper explains multi-head attention, positional encoding, encoder-decoder structure, and parallelizable sequence processing, which made large-scale language modeling substantially more scalable than earlier recurrent approaches.
+	
+	\bigskip
+	
+	This architecture explains why the project's local LLM can process learner utterances, maintain sentence context, follow tutor prompts, and generate structured correction fields. It connects the practical tutor workflow to the core model architecture behind current LLM-based language applications.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The paper does not address instruction tuning, educational feedback, local deployment, or speech-based tutor applications.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} self-attention, Transformer, token context, positional encoding, LLM basis}
+}
+
+\Mysection{Computer Applications in Second Language Acquisition}
+
+\STANDARD{Description}
+{
+	Chapelle's book \cite{Chapelle:2001} presents computer-assisted language learning as a field where technology must be judged through language-acquisition theory, task design, learner interaction, and assessment. The text explains that software for language learning should not be evaluated only by whether it uses an advanced technical method, but by whether the interaction gives learners useful opportunities to notice forms, practice meaning, receive feedback, and build communicative ability. It also discusses the relationship between learner input, computer mediation, task conditions, and evaluation.
+	
+	\bigskip
+	
+	For a local voice tutor, the most relevant idea is the pedagogy--technology link: ASR, LLM feedback, TTS, and local storage are only useful if they support a coherent learning task. The source therefore helps frame LocalLingo as a CALL system whose correction cards, repeat prompts, vocabulary practice, and progress history need pedagogical justification beyond implementation.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The book predates neural ASR, transformer LLMs, and local AI deployment, so it provides a learning-design foundation rather than modern model guidance.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} CALL, learner noticing, tutor tasks, feedback design, A1--B1}
+}
+
+\Mysection{How to Use Conversational AI Chatbots in English Language Teaching/Learning}
+
+\STANDARD{Description}
+{
+	Abdallah's report \cite{Abdallah:2025} reviews ways conversational AI chatbots can support language teaching and learning. It describes chatbot use for linguistic practice, vocabulary development, communicative interaction, skill development, and teacher support. The report emphasizes that conversational AI can provide repeated low-pressure practice and immediate language support, but it also notes that teachers and designers must guide use so learners do not receive unfiltered or unsuitable output.
+	
+	\bigskip
+	
+	The literature is useful for LocalLingo because it explains why a tutor interface can be organized around dialogue rather than static exercises. However, it also supports the need for constraints: a language-learning chatbot should have level-aware behavior, clear tasks, and feedback that remains understandable to the learner.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The report is centered on English language teaching and broad classroom use, so it does not directly evaluate German beginner correction, voice input, or local-only deployment.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} chatbot tutor, EFL chat, guided practice, dialogue tasks, beginner support}
+}
+
+\Mysection{LLMs for Education: A Survey}
+
+\STANDARD{Description}
+{
+	Xu et al. \cite{Xu:2024} survey large language models in education, covering tutoring, feedback generation, educational content creation, question answering, assessment support, and personalization. The survey also identifies risks such as hallucination, bias, privacy concerns, overreliance, and difficulties in measuring educational effectiveness. A key contribution is that it treats educational LLMs as systems that require domain-specific evaluation, not simply as general chat interfaces.
+	
+	\bigskip
+	
+	This is relevant for LocalLingo because the LLM is responsible for learner-facing correction and explanation. The survey supports evaluating whether the model preserves meaning, produces appropriate feedback, and follows the expected response format. It also motivates documenting limitations rather than presenting LLM output as automatically reliable.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The survey is broad and does not provide a ready benchmark for A1--B1 German voice tutoring or structured correction JSON.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} LLM tutor, hallucination, tutor feedback, learner privacy, output checks}
+}
+
+\Mysection{ChatGPT for Good? Opportunities and Challenges of LLMs for Education}
+
+\STANDARD{Description}
+{
+	Kasneci et al. \cite{Kasneci:2023} analyze how ChatGPT-like systems may affect education. The paper describes opportunities such as personalized explanations, writing support, tutoring assistance, and adaptive interaction. At the same time, it highlights challenges around factuality, bias, transparency, learner dependency, privacy, and assessment integrity. The authors argue that educational LLM use should be accompanied by careful design, teacher awareness, and critical evaluation.
+	
+	\bigskip
+	
+	For LocalLingo, the most important contribution is the balanced view of generative AI in learning. The paper supports the idea that LLM feedback can be useful, but only if the system limits open-ended failure modes and makes output inspectable. Structured correction fields and explicit evaluation criteria follow this concern.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The article is conceptual and does not test local German LLMs, speech interaction, or correction-card interfaces.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} GenAI tutoring, explanation quality, AI transparency, learner reliance, safety risks}
+}
+
+\Mysection{A Typology of Written Corrective Feedback Types}
+
+\STANDARD{Description}
+{
+	Ellis \cite{Ellis:2009} classifies written corrective feedback types, including direct correction, indirect correction, metalinguistic feedback, focused and unfocused feedback, electronic feedback, and reformulation. The paper is valuable because it separates the act of correcting a learner error from the way that correction is explained and delivered. It also shows that feedback design choices influence what learners notice and how they can revise their language.
+	
+	\bigskip
+	
+	This helps interpret LocalLingo's correction mode: a corrected sentence alone is not the whole feedback event. The explanation, mistake label, repeat prompt, and spoken tutor response each correspond to different feedback functions. The source therefore supports a structured correction response rather than a single free-form paragraph.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The taxonomy focuses on written correction; LocalLingo extends the idea to speech-derived learner input and oral repetition.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} direct feedback, error labels, reformulation, correction fields, repeat prompt}
+}
+
+\Mysection{Focus on Formative Feedback}
+
+\STANDARD{Description}
+{
+	Shute \cite{Shute:2008} synthesizes research on formative feedback and explains when feedback is most helpful for learning. The article emphasizes specificity, clarity, timing, task focus, and learner readiness. It warns against feedback that is too vague, too complex, overly controlling, or poorly timed. The central idea is that feedback should help learners close the gap between current performance and a desired goal.
+	
+	\bigskip
+	
+	This source is strongly connected to LocalLingo's correction design. A beginner German learner needs feedback that identifies the error, gives a correct version, explains the reason in accessible language, and offers an immediate repeatable form. The literature also supports avoiding long generic LLM responses that overwhelm the learner.
+	
+	\framebreak
+	
+	\textbf{Limitation:} Shute's review is about formative feedback broadly, not specifically LLM-generated second-language correction.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} timely feedback, specific correction, learner explanation, repeatable line, correction card}
+}
+
+\Mysection{Automated Written Corrective Feedback}
+
+\STANDARD{Description}
+{
+	Zhai \cite{Zhai:2026} studies automated written corrective feedback and its influence on writing accuracy, self-regulation, and motivational dynamics in EFL learners. The article treats automated feedback as more than an error-marking tool: feedback can affect confidence, revision habits, attention to form, and learner autonomy. It also suggests that system design should consider motivation and self-regulation, not just correction accuracy.
+	
+	\bigskip
+	
+	For LocalLingo, the source supports designing feedback that is encouraging and repeat-oriented. Even though the project focuses on German rather than EFL writing, the concern is similar: automated correction should help learners practice and revise without discouraging them.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The study is centered on written feedback and Grammarly-like tools, while LocalLingo combines speech input, local LLM correction, and TTS playback.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} automated feedback, self-regulation, learner motivation, revision loop, accuracy gains}
+}
+
+\Mysection{Speech Technology in Computer-Aided Language Learning}
+
+\STANDARD{Description}
+{
+	Ehsani and Knodt \cite{EhsaniKnodt:1998} review speech technology in computer-aided language learning, especially the strengths and limitations of ASR and speech synthesis. The article explains that speech technology can support listening and speaking practice, pronunciation work, and interactive feedback. At the same time, it stresses that recognition errors, limited naturalness, and constrained interaction can reduce pedagogical usefulness.
+	
+	\bigskip
+	
+	This literature is directly relevant because LocalLingo combines recognition and synthesis in a single tutor loop. The paper helps explain why the project must consider ASR uncertainty and TTS intelligibility as learning-design issues, not merely backend service details.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The paper reflects an earlier generation of speech technology and therefore does not describe current Whisper-style ASR or neural TTS quality.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} speech CALL, ASR limits, TTS quality, spoken loop, tutor audio}
+}
+
+\Mysection{Automatic Speech Recognition for Second Language Learning}
+
+\STANDARD{Description}
+{
+	Neri et al. \cite{Neri:2003} discuss how automatic speech recognition can be used for second-language learning and why its effectiveness depends on the interaction between recognition performance and pedagogical design. The paper explains that ASR can support pronunciation and oral practice, but learner speech presents special difficulties because accents, hesitations, and non-native pronunciation can affect recognition accuracy.
+	
+	\bigskip
+	
+	This source helps frame LocalLingo's ASR stage as a learning-critical component. If the recognizer changes the learner sentence, the downstream LLM correction may respond to a transcription artifact rather than the learner's actual utterance. That is why transcript visibility and manual fallback are meaningful design choices.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The paper does not evaluate MLX Whisper or modern local inference, so it supports the pedagogical risk rather than the specific implementation.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} learner ASR, German speech, accent errors, transcript risk, oral practice}
+}
+
+\Mysection{Automated Speech Recognition in Language Learning}
+
+\STANDARD{Description}
+{
+	Carrier \cite{Carrier:2017} reviews the potential models, benefits, and impacts of automated speech recognition in language learning. The article describes ASR as a way to increase speaking opportunities, enable feedback, and support autonomous practice. It also points out that ASR must be embedded in a learning model: learners need to understand system feedback, and teachers/designers need to account for recognition limitations.
+	
+	\bigskip
+	
+	For LocalLingo, this source supports the decision to treat ASR as both a technical and educational component. Speech input makes the tutor more natural, but transcription quality remains a limitation that should be surfaced and tested.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The article is not a benchmark of the specific Whisper model or Apple Silicon runtime used in the prototype.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} ASR feedback, speech input, transcript reliability, learner autonomy, correction source}
+}
+
+\Mysection{Robust Speech Recognition via Large-Scale Weak Supervision}
+
+\STANDARD{Description}
+{
+	Radford et al. \cite{Radford:2023} present Whisper, a speech-recognition system trained on large-scale weakly supervised multilingual and multitask data. The paper emphasizes robustness across accents, background noise, transcription tasks, and translation tasks. Its contribution is important because it shows that broad, weakly supervised training can produce a general-purpose ASR model that performs well across varied audio conditions.
+	
+	\bigskip
+	
+	In LocalLingo, Whisper is the model family behind the speech-to-text stage. The paper supports the choice of a robust ASR foundation, while the project still has to test whether beginner German learner speech is transcribed accurately enough for correction.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The paper reports broad ASR performance, but LocalLingo's use case depends on German learner audio, local MLX execution, and real microphone conditions.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} Whisper, MLX Whisper, multilingual ASR, noisy audio, German transcript}
+}
+
+\Mysection{Training Language Models to Follow Instructions with Human Feedback}
+
+\STANDARD{Description}
+{
+	Ouyang et al. \cite{Ouyang:2022} describe how language models can be trained to better follow user instructions through supervised fine-tuning and reinforcement learning from human feedback. The paper shows that instruction-following behavior is not only a result of model size; it is also shaped by training objectives and preference data. It highlights helpfulness, honesty, harmlessness, and alignment with user intent.
+	
+	\bigskip
+	
+	This is relevant to LocalLingo because the tutor relies on instruction-following behavior: the model must act as a German tutor, keep explanations level-appropriate, and return structured fields. The source also explains why prompt compliance must be tested rather than assumed.
+	
+	\framebreak
+	
+	\textbf{Limitation:} LocalLingo does not train models with RLHF; it uses local inference and prompt engineering on an existing model.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} instruction tuning, RLHF, prompt compliance, tutor role, JSON output}
+}
+
+\Mysection{Prompt Engineering in Large Language Models}
+
+\STANDARD{Description}
+{
+	Sahoo et al. \cite{Sahoo:2025} survey prompt-engineering techniques and applications for large language models. The survey covers instruction design, context construction, reasoning prompts, retrieval augmentation, tool use, and structured task prompting. It presents prompt engineering as a practical control layer for LLM behavior, while also noting that prompts cannot fully eliminate model errors.
+	
+	\bigskip
+	
+	LocalLingo uses prompt engineering to distinguish Conversation and Correction modes and to request predictable JSON fields. The survey supports this design, especially the idea that output structure and task framing can be engineered, but that validation and fallback behavior remain necessary.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The survey does not evaluate the exact German correction schema, retry logic, or OpenEuroLLM-German settings used in the project.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} mode prompts, JSON fields, output format, prompt reliability, correction schema}
+}
+
+\Mysection{Holistic Evaluation of Language Models}
+
+\STANDARD{Description}
+{
+	Liang et al. \cite{Liang:2023} introduce HELM, a framework for evaluating language models across scenarios, metrics, and desiderata. Instead of reducing model quality to one benchmark, HELM considers accuracy, calibration, robustness, fairness, bias, toxicity, and efficiency. The paper's central message is that model evaluation should be transparent, multi-dimensional, and tied to the intended use case.
+	
+	\bigskip
+	
+	This is relevant to LocalLingo's model comparison because the best tutor model is not simply the fastest model. It must return valid JSON, correct German errors, preserve meaning, sound natural enough, and run acceptably on local hardware. HELM supports the idea of multi-criterion evaluation.
+	
+	\framebreak
+	
+	\textbf{Limitation:} HELM does not provide a dedicated benchmark for German learner correction or voice-based tutoring.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} HELM, model benchmark, JSON validity, meaning preservation, latency}
+}
+
+\Mysection{Privacy-Preserving Large Language Models}
+
+\STANDARD{Description}
+{
+	Zhao and Song \cite{Zhao:2024} survey privacy risks, mechanisms, applications, and future directions for privacy-preserving LLMs. The paper discusses how LLM systems can expose sensitive data through training data leakage, prompts, logs, model outputs, and deployment architecture. It also reviews approaches such as anonymization, differential privacy, federated learning, secure computation, and local/private inference strategies.
+	
+	\bigskip
+	
+	LocalLingo's privacy argument is narrower but aligned with this literature: learner speech, transcripts, and progress records are sensitive educational data. A local-first architecture reduces dependence on external APIs, although it does not automatically solve every privacy risk.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The project mainly uses local inference and local storage; it does not implement formal privacy-preserving training or cryptographic protocols.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} local inference, learner data, prompt leakage, offline storage, privacy risk}
+}
+
+\Mysection{A Survey on Neural Speech Synthesis}
+
+\STANDARD{Description}
+{
+	Tan et al. \cite{Tan:2021} survey neural speech synthesis and explain major components such as text analysis, acoustic modeling, vocoders, end-to-end systems, prosody modeling, speaker adaptation, expressiveness, and robustness. The paper describes how modern TTS moved from concatenative and statistical approaches toward neural models that can generate more natural and flexible speech. It also discusses persistent challenges, including pronunciation errors, prosody control, low-resource languages, data quality, and evaluation of naturalness.
+	
+	\bigskip
+	
+	This source supports the TTS part of LocalLingo by giving technical vocabulary for why generated tutor audio can fail: it may be intelligible but too fast, unnatural, unstable, or poorly pronounced. These issues matter because a language learner may imitate the generated voice.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The survey is not about Chatterbox specifically and does not evaluate German tutor responses or LocalLingo's tuned speech settings.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} neural TTS, prosody, voice quality, speech speed, German audio}
+}
+
+\Mysection{Chatterbox-TTS}
+
+\STANDARD{Description}
+{
+	The Chatterbox repository \cite{ResembleAI:2025} documents the implementation, model usage, and practical setup for Chatterbox-TTS. It provides information about generating speech from text, conditioning behavior, and the model's intended use as an expressive neural speech system. Unlike a general TTS survey, this source is directly connected to a usable software artifact.
+	
+	\bigskip
+	
+	For LocalLingo, Chatterbox is the concrete TTS component selected for spoken tutor responses. Its documentation explains the available model interface and supports reproducibility of the TTS layer.
+	
+	\framebreak
+	
+	\textbf{Limitation:} Repository documentation is not a peer-reviewed evaluation and does not replace testing of German pronunciation, latency, voice stability, or long-sentence behavior.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} Chatterbox, chatterbox-de, voice conditioning, tutor speech, TTS settings}
+}
+
+\Mysection{User Experience and Usability of Voice User Interfaces}
+
+\STANDARD{Description}
+{
+	Deshmukh and Chalmeta \cite{Deshmukh:2024} present a systematic literature review on user experience and usability of voice user interfaces. The review discusses factors such as discoverability, feedback, error recovery, user trust, cognitive load, command design, conversational flow, and accessibility. It shows that voice interaction is not only an input method; it changes how users understand system state and recover from errors.
+	
+	\bigskip
+	
+	This is relevant to LocalLingo because the learner interacts with a voice/orb interface, sees transcripts, hears tutor audio, and receives correction cards. The source supports making speech status, transcription, and feedback visible so that voice interaction does not become confusing when ASR or TTS behaves unexpectedly.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The review covers VUIs broadly and does not evaluate the specific LocalLingo browser interface or language-learning context.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} voice UI, orb interface, error recovery, transcript visibility, learner trust}
+}
+
+\Mysection{The KDD Process for Extracting Useful Knowledge from Data}
+
+\STANDARD{Description}
+{
+	Fayyad et al. \cite{Fayyad:1996} introduce the Knowledge Discovery in Databases process as a structured way to move from raw data to useful knowledge. The process includes selection, preprocessing, transformation, data mining, interpretation, and evaluation. The paper emphasizes that useful results depend on the whole pipeline, not only the mining algorithm.
+	
+	\bigskip
+	
+	LocalLingo adapts KDD as a methodology for explaining the tutor pipeline: learner input and local resources are selected, audio/text is preprocessed, prompts transform the task, models generate outputs, and evaluation checks whether the outputs are useful.
+	
+	\framebreak
+	
+	\textbf{Limitation:} The KDD framework is general and does not directly cover interactive LLM tutoring, ASR/TTS, or educational feedback quality.
+	
+	\vspace{1cm}
+	
+	\scriptsize{\textbf{Keywords:} KDD, audio preprocessing, prompt transformation, model evaluation, tutor pipeline}
+}
+
+
+%-----------------------------------

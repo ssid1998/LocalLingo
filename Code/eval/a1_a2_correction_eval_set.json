@@ -1,0 +1,12 @@
+[
+  {"id":"A1-01","cefr_level":"A1","transcript":"Ich gehe zum Universitat","expected_focus":"article/case + umlaut"},
+  {"id":"A1-02","cefr_level":"A1","transcript":"Ich bin Studentin und ich komme aus India","expected_focus":"country name in German"},
+  {"id":"A1-03","cefr_level":"A1","transcript":"Heute ich gehe Schule","expected_focus":"word order"},
+  {"id":"A1-04","cefr_level":"A1","transcript":"Ich habe 20 Jahre alt","expected_focus":"age expression"},
+  {"id":"A1-05","cefr_level":"A1","transcript":"Kannst du langsam sprechen bitte","expected_focus":"polite phrase / word order"},
+  {"id":"A2-01","cefr_level":"A2","transcript":"Gestern ich habe ins Kino gehen","expected_focus":"perfect tense + infinitive"},
+  {"id":"A2-02","cefr_level":"A2","transcript":"Ich interessiere mich fur Musik","expected_focus":"umlaut in für"},
+  {"id":"A2-03","cefr_level":"A2","transcript":"Wenn ich habe Zeit, ich lerne Deutsch","expected_focus":"subordinate clause order"},
+  {"id":"A2-04","cefr_level":"A2","transcript":"Die Auto ist neu","expected_focus":"gender/article"},
+  {"id":"A2-05","cefr_level":"A2","transcript":"Ich warte dich seit zwei Stunden","expected_focus":"verb preposition (auf)"}
+]

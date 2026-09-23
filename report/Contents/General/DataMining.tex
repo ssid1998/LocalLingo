@@ -1,0 +1,255 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/DataMining.tex $
+% $Version: 1.0 $
+%
+% Data-mining and local inference chapter for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Data Mining and Local Inference}
+\label{ch:data-mining}
+
+This chapter is the technical core of the LocalLingo report. It explains how the project is executed as an end-to-end local tutoring pipeline: learner speech or typed text enters the browser, FastAPI routes the request, Whisper-based ASR creates or normalizes the transcript, the local LLM produces structured tutoring feedback, Chatterbox turns the spoken tutor line into audio, and SQLite stores the learning evidence. The chapter therefore uses the course term \emph{data mining} in the KDD sense of transforming selected data into useful knowledge~\cite{Fayyad:1996}. LocalLingo does not train a new model on a large learner corpus. Its contribution is the controlled extraction of useful tutoring signals from each learner turn through local inference.
+
+This distinction is important. A classical data-mining chapter might focus on feature engineering, model fitting, and statistical prediction. LocalLingo instead uses pretrained local models and a structured software pipeline. The useful output is not one prediction label, but a learning artifact: what the learner said, the corrected sentence, the explanation, a short spoken tutor response, a repeat prompt, and a mistake type that can be stored and reviewed. This design follows computer-assisted language-learning concerns about feedback, learner action, and evaluation rather than treating model fluency as sufficient by itself~\cite{Chapelle:2001,EhsaniKnodt:1998,Shute:2008}.
+
+\section{Why This Chapter Is Still Called Data Mining}
+\label{sec:dm-meaning}
+
+The term data mining is retained because the project follows a KDD-style transformation path. The selected data is learner input plus learning context. The preprocessing step is audio transcription or manual transcript normalization. The transformation step is prompt construction and schema control. The mining or inference step is the local LLM generating a structured tutor object. The interpretation step is the frontend rendering, spoken output, repeat practice, history, and later evaluation. The system therefore mines a useful learning signal from an interaction, but it does so through local inference instead of through project-specific model training.
+
+For LocalLingo, the central question is practical: can a local model stack reliably turn a beginner German utterance into feedback that is visible, speakable, storable, and level-appropriate? CEFR levels provide the language-learning frame for the expected difficulty of explanations~\cite{CouncilOfEurope:2020}. ASR research matters because second-language speech can be misrecognized~\cite{Radford:2023,OpenAIWhisper:2022,Neri:2002,Neri:2003}. Corrective-feedback literature matters because a corrected sentence is not enough unless the learner understands what changed and can act on it~\cite{Ellis:2009,NassajiKartchava:2017}. LLM and prompt-engineering literature matters because the tutor model must be constrained to return stable fields rather than uncontrolled prose~\cite{Ouyang:2022,Sahoo:2025,Liang:2023}.
+
+\section{Execution Pipeline}
+\label{sec:dm-execution-pipeline}
+
+The implemented execution path is shown in Figure~\ref{fig:local-inference-turn}. The same high-level loop is used throughout the product, but the correction mode is the best example because it exercises all important components: ASR, LLM feedback, TTS, local storage, repeat practice, and evaluation.
+
+\begin{figure}[htbp]
+    \centering
+    \input{tikz/DomainKnowledgeMachineLearning/InferenceTurn.tikz}
+    \caption{Implemented local inference turn in LocalLingo. The transcript, structured tutor feedback, spoken output, and local progress record are separate artifacts rather than one opaque model response.}
+    \label{fig:local-inference-turn}
+\end{figure}
+
+The same flow can also be written as an execution table. This format is easier to scan in the report because the route, transformation, and purpose are separated instead of being packed into one monospaced block.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Execution trace for a LocalLingo correction turn.}
+    \label{tab:dm-execution-trace}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.02\textwidth}p{0.35\textwidth}X}
+        \toprule
+        Step & Route or artifact & Role in the turn \\
+        \midrule
+        1 & Browser microphone or typed text & Starts the learner turn in the local frontend. \\
+        2 & \texttt{POST /api/transcribe} & Spoken path only; sends recorded audio to the ASR route. \\
+        3 & MLX Whisper transcript & Produces the text that becomes the basis for tutoring. \\
+        4 & \texttt{POST /api/tutor} & Sends transcript, CEFR level, and practice mode to the tutor backend. \\
+        5 & Tutor prompt builder in \texttt{/api/tutor} & Builds the mode-specific instructions, CEFR constraints, and JSON contract used for the current tutor call. \\
+        6 & Ollama \texttt{/api/chat} & Calls \texttt{OpenEuroLLM-German} for structured feedback. \\
+        7 & JSON parser and retry guard & Checks required fields and retries once if the response shape is invalid. \\
+        8 & Pydantic feedback schema & Normalizes the response into the expected backend contract. \\
+        9 & SQLite session row & Stores the turn through \texttt{save\_session()} as local progress evidence. \\
+        10 & Frontend correction card & Displays the corrected sentence, explanation, and spoken tutor line to the learner. \\
+        11 & \texttt{/api/tts} & Sends the selected spoken tutor line to the Chatterbox TTS route. \\
+        12 & Chatterbox \texttt{audio/wav} response & Returns the local spoken tutor output. \\
+        13 & Optional \texttt{/api/repeat} & Records a learner repeat attempt and checks it against the stored corrected sentence. \\
+        14 & \texttt{/api/history} and \texttt{/api/stats} & Expose stored sessions and summary statistics from the current local database. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The execution trace shows the main architectural decision of the project: LocalLingo is not a direct audio-to-audio system. It deliberately exposes intermediate text artifacts. The transcript can be inspected, the correction can be evaluated, the explanation can be displayed, the spoken tutor line can be kept short, and the session can be stored. This is especially important for a language-learning product, because wrong feedback can teach the wrong rule.
+
+\section{Stage-by-Stage Implementation}
+\label{sec:dm-stage-by-stage}
+
+Table~\ref{tab:dm-stage-implementation} maps the conceptual stages to actual repository files. This table is also a useful debugging view. If the learner receives poor feedback, the error may have occurred in audio capture, transcription, prompt construction, model output, schema parsing, display, TTS, or persistence.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Concrete implementation stages in the LocalLingo local inference pipeline.}
+    \label{tab:dm-stage-implementation}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.18\textwidth}p{0.24\textwidth}X}
+        \toprule
+        Stage & Main repository evidence & Role in the executed project \\
+        \midrule
+        Browser interface & \PATH{Code/frontend/} & Records or accepts learner input, sends requests to the local backend, renders mode-specific feedback, and plays the returned audio. \\
+        API orchestration & \PATH{main.py} & Defines \PATH{/}, \PATH{/health}, \PATH{/api/transcribe}, \PATH{/api/tutor}, \PATH{/api/tts}, \PATH{/api/repeat}, \PATH{/api/history}, \PATH{/api/stats}, and resource endpoints. \\
+        ASR service & \PATH{mlx\_asr.py} & Uses \texttt{mlx\_whisper} with \texttt{mlx-community/\allowbreak whisper-large-v3-turbo}; correction mode passes a German language hint. \\
+        Tutor service & \PATH{llm\_tutor.py} & Builds mode-specific prompts, sends them to Ollama, checks required JSON fields, retries once with stricter JSON instructions, and applies formatting policies. \\
+        Response schemas & \PATH{schemas.py} & Defines the Pydantic contracts for \texttt{CorrectionFeedback}, \texttt{ConversationFeedback}, \texttt{VocabFeedback}, \texttt{TutorResponse}, and repeat/history records. \\
+        TTS service & \PATH{chatterbox\_tts.py} & Generates local WAV bytes from the selected tutor text using Chatterbox with fixed voice conditioning and generation controls. \\
+        Storage & \PATH{db.py}; \PATH{progress.sqlite3} & Persists sessions, repeat attempts, and conversation turns in SQLite. \\
+        Evaluation evidence & internal project notes; \PATH{Code/eval/} & Documents model-selection evidence, smoke checks, and scripted correction-evaluation cases. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The modular structure also explains why LocalLingo can be evaluated without relying only on the final audio. The ASR transcript, the LLM JSON, the Pydantic object, the SQLite row, and the WAV response are separate products of the pipeline. This makes the implementation more transparent than a single voice-to-voice black box, even though it may be less seamless conversationally.
+
+\section{Input Data at Runtime}
+\label{sec:dm-runtime-inputs}
+
+Runtime input begins with either microphone audio or typed text. In the spoken path, the browser uploads an audio file to \PATH{/api/transcribe}. The backend writes the upload to a temporary file, passes it to the MLX Whisper service, and deletes the temporary file after transcription. In correction mode the route supplies \texttt{language="de"} because the expected task is German sentence correction. In conversation mode, language detection remains automatic so that a beginner can mix English support and German practice.
+
+Typed input skips the audio transcription route but still passes through the tutor route. The \PATH{/api/tutor} route accepts three main form fields: \texttt{transcript}, \texttt{cefr\_level}, and \texttt{practice\_mode}. These fields are not simple UI metadata. They determine the tutoring task. The same text may require a short A1 explanation, a more German-heavy A2 response, or a B1-level correction with more explicit grammar terminology. The selected mode determines whether the result is a conversation reply, a correction package, or a minimal vocabulary acknowledgement.
+
+LocalLingo also uses curated local resources and helper routes beyond the main correction loop. The visible vocabulary trainer is served through \PATH{/api/vocabulary/trainer} from \PATH{Code/data/vocab\_a1\_a2\_b1\_seed.json}. Subtitle word lookup is handled through \PATH{/api/translate}, which checks \PATH{Code/data/de\_en\_core\_dict.json} and the vocabulary JSON first, then falls back to a short LLM dictionary prompt only when the local lookup misses. These resources are part of the current product execution because they keep common practice material local and consistent with the A1--B1 scope. They are not presented as a large training corpus.
+
+\section{ASR: Turning Speech Into a Learning Artifact}
+\label{sec:dm-asr-stage}
+
+\begin{sloppypar}
+ASR is the first model stage when the learner speaks. LocalLingo uses a Whisper-family model through \texttt{mlx\_whisper}. The active model is the MLX Community packaging of Whisper large v3 turbo. Whisper is a relevant foundation because it was trained for robust multilingual speech recognition~\cite{Radford:2023,OpenAIWhisper:2022,OpenAIWhisperModelCard:2022}. MLX-oriented packaging supports local Apple-Silicon execution in this project~\cite{MLXWhisper:2026}.
+\end{sloppypar}
+
+The transcript is not treated as automatically true. In a language-learning setting, ASR errors are part of the learning risk. A learner may pause, pronounce endings unclearly, mix English and German, or speak with background noise. If the transcript is wrong, the LLM may correct a sentence that the learner did not say. This is why the response from \PATH{/api/transcribe} includes the transcript, engine, and note, and why the project distinguishes ASR quality from LLM quality. Research on speech technology in language learning supports this caution: recognition quality and pedagogical usefulness must be evaluated together~\cite{EhsaniKnodt:1998,Neri:2002,Neri:2003,Carrier:2017}.
+
+\section{LLM: Structured Tutor Feedback}
+\label{sec:dm-llm-stage}
+
+The LLM stage is the heart of the project. In the current LocalLingo runtime, the tutor backend sends a local chat request with \texttt{OpenEuroLLM-German}. Ollama provides the local model-serving layer, while \texttt{OpenEuroLLM-German} is the selected German tutor model~\cite{Ollama:2026,OllamaGitHub:2026,OpenEuroLLMGerman:2026}. The important point for the report is the executed behavior: LocalLingo uses a local Ollama-served German tutor model to generate structured feedback for the active practice mode.
+
+The important implementation detail is not only which model is called, but how it is constrained. The tutor service builds a prompt for the selected mode, including CEFR-specific language rules and output-field requirements. It then asks the model for JSON rather than free-form text. If the response does not contain the required fields, the service retries once with a stricter JSON-only instruction. This approach follows the practical prompt-engineering idea that explicit roles, task constraints, and output formats improve controllability, while still requiring validation because generated text remains fallible~\cite{Sahoo:2025,Liang:2023}.
+
+In correction mode, the required feedback object is the richest contract:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Correction-mode fields and how LocalLingo uses them.}
+    \label{tab:dm-correction-fields}
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}X}
+        \toprule
+        Field & Product role \\
+        \midrule
+        \texttt{you\_said} & Preserves the transcript or manual learner sentence used for correction. \\
+        \texttt{correct\_version} & Displays the corrected German sentence in the correction card and supplies the target for repeat practice. \\
+        \texttt{explanation} and \texttt{explanation\_en} & Explain the correction at the learner's level; English fields support subtitles or toggles rather than a second spoken output. \\
+        \texttt{tutor\_says} and \texttt{tutor\_says\_en} & Provide the short spoken tutor message and optional subtitle support. Only \texttt{tutor\_says} is sent to TTS. \\
+        \texttt{repeat\_prompt} and \texttt{repeat\_prompt\_en} & Ask the learner to repeat the corrected form and support the repeat endpoint. \\
+        \texttt{cefr\_level} & Carries the selected A1, A2, or B1 level through the response and storage layer. \\
+        \texttt{mistake\_type} & Stores a coarse label such as grammar, vocabulary, pronunciation, word order, general correction, or no detected mistake. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+This schema is why the LLM is not used as a generic chatbot. The frontend, TTS service, repeat practice, history, and statistics all depend on separate fields. If the model returned only a paragraph, the product could not reliably decide what to show, what to speak, what to save, or what to compare during repeat practice.
+
+\section{Mode-Specific Data Mining}
+\label{sec:dm-modes}
+
+The three visible practice modes use the same local infrastructure, but they extract different learning signals. Table~\ref{tab:dm-mode-roles} summarizes the distinction.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Different data-mining roles in the LocalLingo practice modes.}
+    \label{tab:dm-mode-roles}
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}p{0.27\textwidth}X}
+        \toprule
+        Mode & Main output contract & Learning signal extracted \\
+        \midrule
+        Conversation & \texttt{ConversationFeedback} with \texttt{reply}, \texttt{follow\_up}, and optional \texttt{light\_correction} & Keeps a spoken exchange moving while giving lightweight correction where useful. \\
+        Correction & \texttt{CorrectionFeedback} with corrected sentence, explanation, spoken tutor line, repeat prompt, and mistake type & Converts one learner sentence into a structured correction artifact for display, speech, repeat practice, and storage. \\
+        Vocabulary & Local vocabulary cards plus optional \texttt{VocabFeedback} acknowledgement & Uses curated JSON resources for levelled practice; the LLM is not the primary source of the visible vocabulary trainer. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Correction mode is the strongest demonstration of LocalLingo's data-mining logic. The system must preserve meaning, avoid unnecessary rewriting, correct the highest-impact issue, speak only a short tutor line, and store the result. Conversation mode is less strict because its purpose is fluency and continuity. Vocabulary mode is intentionally more resource-driven because fixed local word material is safer for beginner drills than generating every item freely.
+
+\section{TTS: Spoken Output Without Losing Structure}
+\label{sec:dm-tts-stage}
+
+The TTS stage closes the voice-tutor loop. LocalLingo uses Chatterbox through a local service to return an \texttt{audio/wav} response from \PATH{/api/tts}. Chatterbox is cited as the TTS model family and implementation source used for spoken tutor output~\cite{ResembleAI:2025,ResembleAIHuggingFace:2025,MLXCommunityChatterbox:2025}. Voice-user-interface literature is also relevant because spoken output changes the user's experience of timing, clarity, error recovery, and perceived usability~\cite{Deshmukh:2024}.
+
+The important design choice is that TTS speaks only the selected spoken field. In correction mode this is \texttt{tutor\_says}, not the full explanation and not the repeat prompt. This keeps the audio short enough for practice and reduces the risk that a long explanation becomes slow or unnatural. The service also normalizes text for TTS, splits long inputs when needed, uses a fixed seed and reference voice conditioning, and returns WAV bytes directly to the browser. The result is a spoken tutor response without losing the structured written correction that the learner can inspect.
+
+\section{Persistence and Progress Evidence}
+\label{sec:dm-persistence}
+
+After the tutor response is generated, \PATH{save\_session()} writes a row to the local SQLite database. SQLite is appropriate for this prototype because it is a lightweight file-based database that does not require a separate database server~\cite{SQLite:2026}. The stored session includes the practice mode, CEFR level, raw transcript, corrected sentence, explanation, tutor response, repeat prompt, and mistake type. Conversation turns and repeat attempts are stored in separate tables.
+
+Persistence turns a single model response into learning evidence. \PATH{/api/history} can show previous sessions, \PATH{/api/stats} can summarize activity, and \PATH{/api/repeat} can compare a repeat attempt with the stored corrected sentence. This is not a full learner model or a validated assessment system. It is a local progress record that supports review, monitoring, debugging, and later evaluation.
+
+\section{Runtime Controls}
+\label{sec:dm-runtime-controls}
+
+Because LocalLingo performs inference rather than training, the meaningful controls are runtime settings and prompt contracts. Table~\ref{tab:dm-runtime-controls} lists the implemented controls that shape the final stack.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Runtime controls that shape LocalLingo's local inference behavior.}
+    \label{tab:dm-runtime-controls}
+    \begin{tabularx}{\textwidth}{p{0.18\textwidth}p{0.31\textwidth}X}
+        \toprule
+        Layer & Implemented control & Effect \\
+        \midrule
+        ASR & \texttt{ASR\_MODEL\_PATH}; default \texttt{mlx-community/\allowbreak whisper-large-v3-turbo}; optional German language hint & Selects the local Whisper model and reduces language ambiguity in correction mode. \\
+        LLM & \texttt{temperature=0.35}, \texttt{top\_p=0.88}, \texttt{repeat\_penalty=1.15}, \texttt{max\_tokens=512} & Keeps tutor responses more stable, concise, and suitable for structured output and TTS. \\
+        LLM runtime & \texttt{OLLAMA\_MODEL=}\texttt{jobautomation/\allowbreak OpenEuroLLM-German}; local Ollama chat URL & Fixes the local tutor model and local chat endpoint used by the backend. \\
+        TTS & Fixed seed, reference voice conditioning, chunking limits, speed/quality option, German language code & Keeps spoken output more reproducible and avoids sending long uncontrolled explanations to the speech model. \\
+        Storage & \PATH{Code/data/progress.sqlite3} & Keeps sessions, repeat attempts, and conversation turns local to the project. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+These controls should not be misread as training hyperparameters. They are engineering choices for a local voice tutor. The report therefore avoids claims that the models were optimized through a full search. The evidence is narrower: the repository documents a final stack, a model comparison, smoke checks, endpoint checks, and scripted correction cases.
+
+\section{Evaluation Evidence Used for the Pipeline}
+\label{sec:dm-evaluation-evidence}
+
+The internal LLM comparison provides the strongest repository evidence for the LLM selection. Across 30 A1--B1 correction cases, \texttt{jobautomation/OpenEuroLLM-German} produced valid JSON in 30 of 30 cases, correct corrections in 25 of 30 cases, preserved meaning in 30 of 30 cases, and averaged about 15.5 seconds latency. The same comparison also records weaknesses: the model is slow, sometimes over-corrects, and does not always produce the preferred spoken tutor phrasing. These results justify the model choice for the prototype but do not prove full pedagogical reliability.
+
+The final internal testing notes verify the executed product path more directly. They record that the backend compiles, frontend JavaScript syntax passes, JSON resources parse, \PATH{/health} returns the active stack, \PATH{/api/tutor} returns structured correction output, \PATH{/api/tts} returns valid WAV audio, and the frontend root page loads. They also record the correction smoke test for \texttt{Kannst du mir verstehen?}, where the expected correction is \texttt{Kannst du mich verstehen?}. This is useful as integration evidence, not as a user study.
+
+\section{Failure Points and Mitigations}
+\label{sec:dm-failure-points}
+
+The pipeline is inspectable because each stage can fail differently. Table~\ref{tab:dm-failures} summarizes the main risks and the current mitigation or limitation. Keeping these risks visible is important because LLM-based educational software should be evaluated across correctness, robustness, efficiency, and user-facing quality rather than by anecdotal success alone~\cite{Kasneci:2023,Liang:2023,Xu:2024}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Important failure points in the LocalLingo inference pipeline.}
+    \label{tab:dm-failures}
+    \begin{tabularx}{\textwidth}{p{0.21\textwidth}p{0.31\textwidth}X}
+        \toprule
+        Failure point & Effect on the learner & Current mitigation or limitation \\
+        \midrule
+        Empty or wrong ASR transcript & The tutor may correct a sentence the learner did not say. & Transcript, engine, and note are returned; correction mode passes a German hint. A full word-error-rate study is not included. \\
+        Invalid LLM JSON & The frontend cannot reliably render correction fields. & Required fields are checked and the service retries once with stricter JSON-only instructions. \\
+        Meaning-changing correction & The learner sees a grammatically plausible but pedagogically wrong correction. & Prompt policy asks for minimum-change correction and meaning preservation; comparison notes track this but teacher validation remains future work. \\
+        Overlong spoken text & TTS latency or quality can degrade. & The prompt keeps \texttt{tutor\_says} short; the TTS service cleans and chunks longer text. \\
+        TTS failure & Written feedback may exist, but the spoken tutor loop breaks. & \PATH{/api/tts} returns structured error JSON on failure; final testing records valid WAV output in smoke checks. \\
+        Database failure & History, repeat attempts, or statistics become unavailable. & SQLite setup is centralized in \PATH{db.py}; this remains a single-user local prototype, not a production database. \\
+        Latency & The tutor may feel less conversational. & Short prompts, short spoken output, and fixed local runtime settings reduce avoidable delay; the selected LLM still has a documented latency cost. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Worked Correction Example}
+\label{sec:dm-worked-example}
+
+A representative correction turn starts with the learner sentence \texttt{Kannst du mir verstehen?}. If spoken, the browser first sends audio to \PATH{/api/transcribe}; if typed, the text can go directly to \PATH{/api/tutor}. The tutor request includes the transcript, a CEFR level such as A1 or A2, and \texttt{practice\_mode=pronunciation\_correction}. The backend then normalizes the transcript through the ASR service interface, calls \texttt{generate\_feedback()}, saves the session, and returns a \texttt{TutorResponse}.
+
+The expected correction is \texttt{Kannst du mich verstehen?}. The pedagogical point is the accusative pronoun after \emph{verstehen}: the learner used \emph{mir}, but the verb needs \emph{mich}. The project does not only need this corrected sentence. It also needs a short explanation, a \texttt{tutor\_says} line for TTS, a repeat prompt for practice, a CEFR label, and a mistake type. After the response reaches the frontend, only \texttt{tutor\_says} is sent to \PATH{/api/tts}. The corrected sentence and explanation remain visible in the correction card, and the stored session can later appear in history or statistics.
+
+This example shows the execution logic of the whole project. LocalLingo turns a learner's imperfect sentence into a structured learning artifact. The learner can read the correction, hear the tutor, repeat the target sentence, and review the record later. That complete path is the practical data-mining contribution of the project.
+
+\section{Why Not Direct Voice-to-Voice}
+\label{sec:dm-why-not-v2v}
+
+A direct voice-to-voice model could make the interaction feel smoother, but it would hide many artifacts that this project needs. LocalLingo requires a transcript for inspection, a corrected sentence for display, an explanation for learning, a repeat prompt for practice, a mistake type for progress tracking, and text fields for evaluation. A single audio-in/audio-out model would make those requirements harder to guarantee unless it also exposed stable intermediate representations.
+
+The repository does not contain a final direct voice-to-voice runtime. The implemented product is the modular local stack documented in this chapter: MLX Whisper for ASR, OpenEuroLLM-German through Ollama for structured tutor feedback, Chatterbox for spoken output, FastAPI/Pydantic for the local API contract, and SQLite for progress storage~\cite{FastAPI:2026,Pydantic:2026,SQLite:2026}. The modular design sacrifices some smoothness, but it gains traceability, debuggability, and pedagogical transparency.
+
+\section{Summary}
+\label{sec:dm-summary}
+
+Data mining in LocalLingo means extracting useful tutoring knowledge from each local interaction. The project selects learner input and context, processes speech into text, transforms the transcript into a structured prompt, runs local LLM inference, validates the response shape, speaks only the intended tutor line, stores the learning evidence, and exposes history and statistics. This pipeline is the heart of the implemented system. It connects the learning problem, the local model stack, the frontend experience, the database, and the evaluation artifacts into one executable product.

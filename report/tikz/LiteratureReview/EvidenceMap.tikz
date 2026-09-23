@@ -1,0 +1,29 @@
+\begin{tikzpicture}[font=\small]
+    \tikzset{
+        litblock/.style={rectangle, rounded corners=2pt, minimum width=3.7cm, minimum height=1.0cm, align=center, draw=LocalLingoBlue, fill=LocalLingoBlue!10},
+        implblock/.style={rectangle, rounded corners=2pt, minimum width=4.5cm, minimum height=1.0cm, align=center, draw=LocalLingoGreen!80!black, fill=LocalLingoGreen!15},
+        evalblock/.style={rectangle, rounded corners=2pt, minimum width=4.5cm, minimum height=1.0cm, align=center, draw=LocalLingoOrange!90!black, fill=LocalLingoOrange!16},
+        mapflow/.style={-{Stealth[length=2.1mm]}, draw=LocalLingoBlue, thick}
+    }
+
+    \node[litblock] (call) at (0,0) {CALL and CEFR\\learning framing};
+    \node[litblock] (asr) at (0,-1.55) {ASR for learner speech\\transcription limits};
+    \node[litblock] (llm) at (0,-3.10) {LLMs and prompting\\structured feedback};
+    \node[litblock] (tts) at (0,-4.65) {TTS and voice UI\\spoken response};
+    \node[litblock] (privacy) at (0,-6.20) {Local inference, privacy,\\and evaluation};
+
+    \node[implblock] (prompt) at (5.1,0) {CEFR level and practice mode\\shape tutor instructions};
+    \node[implblock] (mlx) at (5.1,-1.55) {MLX Whisper converts\\speech to transcript};
+    \node[implblock] (openeuro) at (5.1,-3.10) {OpenEuroLLM-German via Ollama\\returns JSON feedback};
+    \node[implblock] (chatter) at (5.1,-4.65) {Chatterbox speaks one\\German tutor voice};
+    \node[evalblock] (sqlite) at (5.1,-6.20) {SQLite sessions, evaluation cases,\\and endpoint checks};
+
+    \draw[mapflow] (call) -- (prompt);
+    \draw[mapflow] (asr) -- (mlx);
+    \draw[mapflow] (llm) -- (openeuro);
+    \draw[mapflow] (tts) -- (chatter);
+    \draw[mapflow] (privacy) -- (sqlite);
+
+    \node[align=center, font=\small\bfseries, text=LocalLingoBlue] at (2.55,0.85) {Literature area};
+    \node[align=center, font=\small\bfseries, text=LocalLingoGreen!60!black] at (5.1,0.85) {Repository-grounded implementation role};
+\end{tikzpicture}

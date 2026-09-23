@@ -1,0 +1,64 @@
+\documentclass[10pt, a4paper]{beamer}
+
+\title{KDD Methodology Comparison}
+\subtitle{Old machine-learning wording vs. LocalLingo project wording}
+\author{BA26 Project B -- LocalLingo}
+\date{\today}
+
+\input{slides/header}
+
+\begin{document}
+
+\STANDARD{KDD Methodology}
+{
+    \centering
+    \resizebox{0.98\textwidth}{!}{%
+        \input{tikz/OldKDDMachineLearningPipeline.tikz}
+    }
+}
+
+\STANDARD{KDD Methodology | LocalLingo}
+{
+    \centering
+    \resizebox{0.98\textwidth}{!}{%
+        \input{tikz/LocalLingoKDDMachineLearningPipeline.tikz}
+    }
+}
+
+\STANDARD{Updated KDD Blocks and Meaning | Deployment}
+{
+    \centering
+    \scriptsize\sffamily
+    \renewcommand{\arraystretch}{1.20}
+    \setlength{\tabcolsep}{5pt}
+            \rowcolors{2}{HSELhellblau!12}{white}
+            \begin{tabular}{>{\raggedright\arraybackslash\bfseries\color{HSELblau}}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+                \rowcolor{HSELblau}
+                \color{white}\textbf{Block} & \color{white}\textbf{Explanation} \\
+                \cellcolor{red!18}Local Data (SQLite + JSON) & \cellcolor{red!18}Keeps SQLite progress data and the JSON resources used by the built modes: vocabulary trainer data, dictionary entries, and evaluation cases. \\
+                \cellcolor{yellow!22}New Learner Data & \cellcolor{yellow!22}Represents each new learner action in Conversation, Correction, or Vocabulary: spoken audio, typed text, CEFR level, mode selection, correction repeat attempts, and vocabulary answers. \\
+                \cellcolor{yellow!22}Local AI Inference & \cellcolor{yellow!22}Runs the active local services: MLX Whisper for transcription, Ollama/OpenEuroLLM-German for feedback, and Chatterbox for speech output. \\
+                \cellcolor{yellow!22}Tutor Results & \cellcolor{yellow!22}Returns what the learner sees and hears: transcript, corrected sentence, explanation, tutor reply, next practice prompt, and generated audio. \\
+                \cellcolor{HSELhellblau!65}Monitoring & \cellcolor{HSELhellblau!65}Reviews service health, JSON validity, correction behavior, TTS output, stored sessions, conversation turns, and vocabulary trainer data. \\
+            \end{tabular}
+}
+
+\STANDARD{Updated KDD Blocks and Meaning | Development}
+{
+    \centering
+    \scriptsize\sffamily
+    \renewcommand{\arraystretch}{1.20}
+    \setlength{\tabcolsep}{5pt}
+            \rowcolors{2}{HSELhellblau!12}{white}
+            \begin{tabular}{>{\raggedright\arraybackslash\bfseries\color{HSELblau}}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+                \rowcolor{HSELblau}
+                \color{white}\textbf{Block} & \color{white}\textbf{Explanation} \\
+                \cellcolor{blue!18}Data Selection & \cellcolor{blue!18}Selects the input and context for the built mode: learner transcript or audio, CEFR level, Conversation/Correction/Vocabulary mode, and matching local data. \\
+                \cellcolor{blue!18}Data Preprocessing & \cellcolor{blue!18}Checks that the input is valid, prepares uploaded audio or text, loads the selected resources, and handles missing or empty learner input. \\
+                \cellcolor{blue!18}Prompt Transformation & \cellcolor{blue!18}Builds a structured tutor prompt so the LLM knows the level, mode, learner sentence, correction task, and required JSON response fields. \\
+                \cellcolor{green!22}ASR, LLM and TTS & \cellcolor{green!22}ASR converts speech to text, the LLM creates CEFR-aware feedback, and TTS turns the tutor response into playable audio. \\
+                \cellcolor{blue!18}Evaluation \& Verification & \cellcolor{blue!18}Checks endpoint behavior, feedback relevance, generated audio, saved database records, and fixed A1/A2 correction examples. \\
+            \end{tabular}
+}
+
+\end{document}

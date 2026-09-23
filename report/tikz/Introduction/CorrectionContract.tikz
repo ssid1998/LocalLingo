@@ -1,0 +1,27 @@
+\tikzstyle{mainblock} = [rectangle, rounded corners=2pt, minimum width=2.70cm, minimum height=1.15cm, text centered, align=center, draw=blue!60!black, fill=blue!18]
+\tikzstyle{dbblock} = [mainblock, fill=red!18]
+\tikzstyle{mineblock} = [mainblock, fill=green!22]
+\tikzstyle{modelblock} = [mainblock, fill=yellow!22]
+\tikzstyle{evalblock} = [mainblock, minimum width=3.0cm, minimum height=1.05cm, fill=blue!18]
+\tikzstyle{flow} = [->, >=stealth, draw=blue!60!black]
+\begin{tikzpicture}[scale=0.72, every node/.style={transform shape}]
+    \draw[draw=blue!60!black, line width=0.5pt] (-1.55,-3.30) rectangle (17.25,1.55);
+    \node[font=\small\bfseries, text=blue!60!black] at (7.9,1.15) {Correction-mode data contract};
+
+    \node (input) [mainblock] at (0,0) {Learner\\sentence};
+    \node (prompt) [modelblock] at (3.9,0) {Prompt with\\CEFR + mode};
+    \node (json) [mineblock, minimum width=3.20cm] at (8.0,0) {LLM JSON\\feedback};
+    \node (ui) [modelblock] at (12.1,0) {Correction\\card UI};
+    \node (audio) [modelblock] at (16.0,0) {TTS speaks\\tutor\_says};
+
+    \node (db) [dbblock, minimum width=3.4cm] at (8.0,-2.05) {SQLite session\\mistake type + correction};
+    \node (eval) [evalblock, minimum width=4.0cm] at (13.4,-2.05) {Evaluation checks\\correctness, clarity, latency};
+
+    \draw [flow] (input.east) -- (prompt.west);
+    \draw [flow] (prompt.east) -- (json.west);
+    \draw [flow] (json.east) -- (ui.west);
+    \draw [flow] (ui.east) -- (audio.west);
+    \draw [flow] (json.south) -- (db.north);
+    \draw [flow, dashed, red] (db.east) -- (eval.west);
+    \draw [flow, dashed, red] (eval.north) -- (13.4,-0.75) -- (json.south east);
+\end{tikzpicture}

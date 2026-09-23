@@ -1,0 +1,202 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/DevEnvPython.tex $
+% $Version: 1.0 $
+%
+% Development environment and Python tools chapter for LocalLingo.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Development Environment and Python}
+\label{ch:development-environment-python}
+
+This chapter documents the Python-based execution environment used to build and run LocalLingo. The goal is not to list every package available on the machine. The goal is to describe the runtime that is actually needed for the implemented local tutor stack: FastAPI backend, browser frontend, MLX Whisper ASR integration, Ollama-based tutor calls, Chatterbox TTS integration, and SQLite persistence.
+
+\section{Version}
+
+Python is the main execution runtime of the LocalLingo backend. The interpreter version available in the current project environment was verified directly with \SHELL{python3 --version}.
+
+\vspace{1mm}
+\noindent
+\textbf{Recorded interpreter:} Python 3.14.5
+
+\vspace{1mm}
+\noindent
+The repository also uses a project-local virtual environment at \PATH{.venv/}. This is important because explicitly activates that environment before launching the FastAPI server. The Python environment is therefore not an incidental convenience. It is part of the reproducible runtime path used by the project.
+
+\section{Description}
+
+Python is used for the backend execution layer and for the main supporting scripts around the LocalLingo tutor pipeline:
+
+\begin{itemize}
+    \item FastAPI request handling in \PATH{Code/backend/app/main.py};
+    \item form parsing, response shaping, and schema validation through Pydantic;
+    \item speech-to-text integration through the MLX Whisper wrapper in \PATH{Code/backend/app/services/mlx\_asr.py};
+    \item local LLM tutor orchestration in \PATH{Code/backend/app/services/llm\_tutor.py};
+    \item local Chatterbox speech generation in \PATH{Code/backend/app/services/chatterbox\_tts.py};
+    \item SQLite session, repeat, and conversation persistence in \PATH{Code/backend/app/db.py};
+    \item evaluation and support scripts under \PATH{Code/scripts/}.
+\end{itemize}
+
+The Python layer is therefore the control centre of the project. The browser frontend is important for interaction, but the main product logic lives in the Python backend: input normalization, mode routing, model invocation, JSON validation, and database storage.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main Python-relevant directories in the LocalLingo repository.}
+    \label{tab:python-env-localingo-layout}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.28\textwidth}X}
+        \toprule
+        Path & Role in the Python execution environment \\
+        \midrule
+        \PATH{.venv/} & Project-local virtual environment used by the startup wrapper. \\
+        \PATH{Code/backend/app/} & FastAPI application, schemas, services, and SQLite access layer. \\
+        \PATH{Code/frontend/} & Static frontend files served by the backend. \\
+        \PATH{Code/models/} & Local model files used by ASR and TTS services. \\
+        \PATH{Code/data/} & Local SQLite database and related runtime data. \\
+        \PATH{Code/requirements.txt} & Python package list used for environment setup. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Installation}
+
+The Python setup is intentionally small. The repository root contains the project-wide virtual environment and the dependency file under \PATH{Code/requirements.txt}. The backend startup wrapper expects that environment to exist before the server is launched.
+
+The minimal setup steps are:
+
+\begin{Python}[caption={Create the LocalLingo virtual environment and install Python packages}, label={lst:dev-python-install-localingo}]
+## Create a local virtual environment in the repository root.
+python3 -m venv .venv
+
+## Activate the environment on macOS or Linux.
+source .venv/bin/activate
+
+## Install the project dependencies used by the backend.
+pip install -r Code/requirements.txt
+\end{Python}
+
+The dependency file currently records the following core packages:
+
+\begin{itemize}
+    \item \PYTHON{fastapi}
+    \item \PYTHON{uvicorn[standard]}
+    \item \PYTHON{python-multipart}
+    \item \PYTHON{pydantic}
+    \item \PYTHON{mlx-whisper}
+    \item \PYTHON{llama-cpp-python}
+    \item \PYTHON{neutts}
+    \item \PYTHON{soundfile}
+\end{itemize}
+
+Not every listed package defines the final project stack. Some remain from earlier experiments. For the current LocalLingo product, the important active Python packages are the FastAPI/Pydantic layer, the MLX Whisper integration, and the audio support packages needed by the speech path.
+
+\section{Configuration}
+
+The Python environment itself is simple, but the runtime behavior depends on a few concrete configuration decisions visible in the startup scripts and backend code.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Python-relevant runtime configuration used by the current LocalLingo stack.}
+    \label{tab:python-env-runtime-config}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.26\textwidth}p{0.28\textwidth}X}
+        \toprule
+        Setting & Current value or location & Effect \\
+        \midrule
+        Virtual environment & \PATH{.venv/} & Activated by before launching Uvicorn. \\
+        FastAPI entry point & \PYTHON{backend.app.main:app} & Exposes the local tutor API and serves the frontend. \\
+        App directory & \PATH{Code/} & Passed to Uvicorn so imports resolve against the project code layout. \\
+        ASR backend & \PYTHON{mlx\_whisper} & Fixed backend ID in \PATH{main.py}. \\
+        Default ASR model path & \PYTHON{mlx-community/whisper-large-v3-turbo} & Default model path in \PATH{mlx\_asr.py}. \\
+        LLM backend & \PYTHON{ollama\_openeurollm} & Fixed backend ID in \PATH{main.py}. \\
+        Default Ollama model & \PYTHON{jobautomation/OpenEuroLLM-German} & Exported in startup scripts and used by the tutor service. \\
+        TTS backend & \PYTHON{chatterbox} & Fixed backend ID in \PATH{main.py}. \\
+        Database path & \PATH{Code/data/progress.sqlite3} & Stores sessions, repeat attempts, and conversation turns. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Two shell scripts are central to this chapter:
+
+\begin{itemize}
+    \item \PATH{start.sh} prepares the local runtime by checking Ollama availability, starting Ollama if needed, pulling the configured model when missing, activating \PATH{.venv/}, and running the backend with auto-restart behavior.
+    \item \PATH{stop.sh} stops the backend process and only stops Ollama when \PATH{start.sh} launched it directly.
+\end{itemize}
+
+\PATH{start.sh} also exports a small set of environment variables that affect Python-side runtime behavior:
+
+\begin{itemize}
+    \item \PYTHON{USE\_OLLAMA=1}
+    \item \PYTHON{OLLAMA\_MODEL=jobautomation/OpenEuroLLM-German}
+    \item \PYTHON{OMP\_NUM\_THREADS=8}
+    \item \PYTHON{GGML\_METAL\_MEMORY\_CACHE=off}
+\end{itemize}
+
+\section{First Steps}
+
+The first useful check is not to run isolated imports one by one. The better first step is to validate the actual LocalLingo runtime path from the repository root:
+
+\begin{Python}[caption={First LocalLingo startup steps from the repository root}, label={lst:dev-python-first-steps}]
+## Activate the project environment.
+source .venv/bin/activate
+
+## Start the local tutor stack in the foreground.
+./start.sh
+\end{Python}
+
+This startup path matters because it exercises the same route used by the implemented project:
+
+\begin{enumerate}
+    \item start or detect Ollama;
+    \item ensure the configured LLM model is available;
+    \item activate the Python virtual environment;
+    \item start Uvicorn with the LocalLingo FastAPI app;
+    \item serve the browser frontend and local tutor endpoints.
+\end{enumerate}
+
+For a background run, the wrapper also supports:
+
+\begin{Python}[caption={Background startup option}, label={lst:dev-python-background-start}]
+## Start the LocalLingo server in the background.
+./start.sh --background
+\end{Python}
+
+\section{Health-Check Example}
+
+The most useful environment validation is a small sequence of commands that checks the real project stack rather than abstract package availability:
+
+\begin{Python}[caption={Environment and runtime health-check sequence for LocalLingo}, label={lst:dev-python-health-check}]
+## Confirm the Python interpreter version.
+python3 --version
+
+## Activate the project environment.
+source .venv/bin/activate
+
+## Check backend Python compilation.
+python3 -m compileall -q Code/backend/app Code/scripts
+
+## Validate shell startup scripts.
+bash -n start.sh
+bash -n stop.sh
+\end{Python}
+
+After the server is running, the relevant health check is the backend health endpoint:
+
+\begin{Python}[caption={Local runtime health endpoint check}, label={lst:dev-python-runtime-health}]
+## Query the LocalLingo health endpoint.
+curl http://127.0.0.1:8000/health
+\end{Python}
+
+The expected response shape confirms the active local stack, including ASR, LLM, TTS, and SQLite storage. In the current configuration this endpoint reports:
+
+\begin{itemize}
+    \item ASR as the MLX Whisper backend;
+    \item LLM as the configured OpenEuroLLM-German Ollama model;
+    \item TTS as the Chatterbox backend;
+    \item storage as SQLite.
+\end{itemize}
+
+This is the right level of environment validation for the report. It checks the real LocalLingo execution path instead of only checking that Python can import packages in isolation.

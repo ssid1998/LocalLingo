@@ -1,0 +1,24 @@
+\tikzstyle{stackblock} = [rectangle, rounded corners=2pt, minimum width=3.0cm, minimum height=1.0cm, text width=2.75cm, text centered, align=center, draw=blue!60!black, fill=blue!12]
+\tikzstyle{runtimeblock} = [stackblock, fill=yellow!18]
+\tikzstyle{policyblock} = [stackblock, fill=green!18]
+\tikzstyle{contractblock} = [stackblock, fill=cyan!16]
+\tikzstyle{errorblock} = [stackblock, fill=red!14]
+\tikzstyle{stackflow} = [->, >=stealth, draw=blue!60!black, line width=0.6pt]
+\tikzstyle{stacklabel} = [font=\scriptsize, text=black!70, fill=white, inner sep=1pt]
+
+\begin{tikzpicture}[scale=0.82, every node/.style={transform shape}]
+    \node (request) [stackblock] at (-2,0) {Transcript\\CEFR level\\practice mode};
+    \node (prompt) [policyblock] at (12,0) {Prompt builder\\CEFR rules\\mode policy};
+    \node (ollama) [runtimeblock] at (4,-2.5) {Ollama chat\\OpenEuroLLM-\\German};
+    \node (validate) [contractblock] at (4,-5) {Required fields\\JSON parser};
+
+    \node (retry) [errorblock] at (4,-7.5) {Strict retry\\JSON-only\\temperature 0.1};
+    \node (schema) [contractblock] at (12,-7.5) {Pydantic contract\\TutorResponse};
+
+    \draw [stackflow] (request.east) -- node[stacklabel, above, align=center] {input bundle} (prompt.west);
+    \draw [stackflow] (prompt.south) |- node[stacklabel, above left, align=center] {wrapped system or userprompt} (ollama.east);
+    \draw [stackflow] (ollama.south) -- node[stacklabel, right, align=center] {raw model text} (validate.north);
+    \draw [stackflow] (validate.east) -| node[stacklabel, below left, align=center] {invalid shape} (schema.north);
+    \draw [stackflow] (validate.south) -- node[stacklabel, left, align=center] {retry once if fields missing} (retry.north);
+    \draw [stackflow] (retry.east) -- node[stacklabel, below, align=center] {second raw response} (schema.west);
+\end{tikzpicture}

@@ -1,0 +1,239 @@
+\chapter{TTS Model: Chatterbox}
+\label{sec:model-tts}
+
+\section{Model Name and Role}
+\label{subsec:tts-role}
+
+The TTS layer is the final model stage in the LocalLingo tutor loop. Its task is text-to-speech: it turns the short tutor response selected by the LLM layer into audio that the learner can hear. In the current project this role is implemented by \texttt{ChatterboxTTSService} in \PATH{Code/backend/app/services/chatterbox\_tts.py}. The backend exposes the service through \PATH{GET /api/tts}, while the frontend currently calls it with \texttt{voice=chatterbox-de}, \texttt{lang=de}, and a quality flag.
+
+This layer is narrower than the LLM layer but still important for product behavior. LocalLingo does not ask TTS to read whole explanations aloud. It asks TTS to speak only \texttt{tutor\_says}. That design keeps the spoken line short, limits latency, and avoids turning the audio layer into a long monologue that is harder for beginner learners to follow.
+
+\section{Model Lineage and Source}
+\label{subsec:tts-lineage}
+
+Chatterbox enters LocalLingo as a Resemble AI open-source TTS family~\cite{ResembleAI:2025,ResembleAIHuggingFace:2025}. The current Chatterbox repository documents several related releases, including Chatterbox Multilingual V3 at 0.5B parameters with 23+ supported languages, dedicated single-language fine-tunes for selected languages, and a lower-latency English-focused Turbo variant at 350M parameters~\cite{ResembleAI:2025}. This matters because it clarifies the family shape: LocalLingo is not using a browser speech API or a general operating-system voice; it is using a dedicated open TTS model family with multilingual and voice-cloning capabilities.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{DomainKnowledge/TTS/ChatterboxMultilingual.png}
+    \caption{Chatterbox Multilingual release visual from the upstream repository. The broader family includes multilingual and single-language paths; LocalLingo uses a local Chatterbox setup for German tutor output~\cite{ResembleAI:2025}.}
+    \label{fig:tts-chatterbox-banner}
+\end{figure}
+
+For LocalLingo there are again two separate layers:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Chatterbox family and runtime layers in LocalLingo.}
+    \label{tab:tts-family-runtime}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}p{0.28\textwidth}X}
+        \toprule
+        Layer & Artifact & Role in LocalLingo \\
+        \midrule
+        Base TTS family & Chatterbox / Chatterbox Multilingual & Supplies the speech-generation model family and voice-cloning style generation path~\cite{ResembleAI:2025,ResembleAIHuggingFace:2025}. \\
+        Apple-Silicon packaging & \texttt{mlx-community/chatterbox-fp16} & Documents the MLX-oriented packaging path relevant to local Mac execution~\cite{MLXCommunityChatterbox:2025}. \\
+        Frozen runtime ID & \texttt{chatterbox} with public voice label \texttt{chatterbox-de} & The current LocalLingo stack exposed by the frontend and health/runtime docs. \\
+        Application wrapper & \texttt{chatterbox\_tts.py} & Adds chunking, punctuation cleanup, reference-voice conditioning, fixed seed control, and WAV packaging for the tutor workflow. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Why This Model Fits LocalLingo}
+\label{subsec:tts-fit}
+
+LocalLingo is intended as a voice tutor, not only a written correction tool. Spoken feedback matters for listening practice, immediacy, and the feeling that the learner is in a guided turn-taking loop. Chatterbox is a good fit for the prototype because it keeps the whole spoken stack local and consistent. That is an improvement over mixed browser or system voices, which would make the demo less reproducible and the runtime harder to document.
+
+The LocalLingo wrapper also uses the model in a disciplined way. The frontend speaks only \texttt{tutor\_says}; the longer explanation remains visible on screen. This is a pedagogically cleaner split for beginner correction practice because the learner can hear one short line, then read and inspect the fuller explanation at their own pace.
+
+\section{Integration in the Repository}
+\label{subsec:tts-integration}
+
+The current implementation is concentrated in \PATH{Code/backend/app/services/chatterbox\_tts.py}. The service loads model files from \PATH{Code/models/tts/chatterbox/}, prepares a reusable reference voice under \PATH{Code/models/tts/chatterbox/refs/}, serializes generation calls through a worker thread, and returns in-memory WAV bytes. \PATH{Code/backend/app/main.py} exposes the local HTTP endpoint \PATH{GET /api/tts} and returns the result with media type \texttt{audio/wav}.
+
+Several implementation details are stronger than they look at first glance:
+
+\begin{itemize}
+    \item the service forces a fixed random seed for reproducibility;
+    \item it generates or reuses a reference clip to stabilize voice identity;
+    \item it splits long text into safer chunks before synthesis;
+    \item it removes certain quote and direct-speech punctuation patterns that caused degraded generation;
+    \item it serializes all generation calls through one worker thread because MLX streams are not thread-safe.
+\end{itemize}
+
+This is exactly why the project should not describe TTS as a simple one-line model call. The wrapper is doing substantial stabilization work for the LocalLingo use case.
+
+\section{Installation and Usage}
+\label{subsec:tts-installation}
+
+The TTS path depends on local model files under \PATH{Code/models/tts/chatterbox/}. The project's model inventory documents this path as an MLX Community Chatterbox FP16 deployment used for the final demo stack~\cite{MLXCommunityChatterbox:2025}. The most useful direct setup examples from the upstream docs are:
+
+The upstream package path is:
+
+\begin{Python}[caption={Installing the upstream Chatterbox package}, label={lst:tts-upstream-install}]
+## Install the upstream Chatterbox package.
+pip install chatterbox-tts
+\end{Python}
+
+The MLX-oriented path that aligns more closely with the Apple-Silicon deployment used in this project is:
+
+\begin{Python}[caption={Installing MLX Audio for Chatterbox}, label={lst:tts-mlx-install-and-run}]
+## Install the MLX Audio package used for local TTS generation.
+pip install -U mlx-audio
+\end{Python}
+
+From the user perspective, the important point is that speech generation is local and reproducible after the model assets are installed. From the developer perspective, the main practical dependency is that the model files, MLX runtime, and reference-voice setup all need to exist locally.
+
+\section{Inputs, Outputs, and Runtime Parameters}
+\label{subsec:tts-input-output}
+
+The input is text, usually the \texttt{tutor\_says} field returned by the tutor model. The output is WAV audio returned directly to the browser. The endpoint also accepts voice, language, and quality parameters, but the current frontend path fixes German settings because the spoken tutor line is intended to sound like one stable German voice.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Current Chatterbox controls in LocalLingo.}
+    \label{tab:tts-runtime-controls}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.24\textwidth}X}
+        \toprule
+        Control & Current value & Effect in LocalLingo \\
+        \midrule
+        Random seed & \texttt{SEED=42} & Keeps repeated generations more stable for the same text and conditioning. \\
+        Classifier-free guidance & \texttt{CFG\_WEIGHT=0.3} & Follows the upstream recommendation for calmer pacing and more stable cross-language behavior~\cite{ResembleAI:2025}. \\
+        Exaggeration & \texttt{0.7} & Makes tutor speech slightly more expressive and pronounced. \\
+        Temperature & \texttt{0.7} & Keeps some variation without making outputs too unstable. \\
+        Max new tokens & \texttt{600} & Prevents very long text from expanding into overlong speech generation. \\
+        Reference text & fixed German teacher line & Creates a stable reusable German tutor voice conditioning path. \\
+        Voice ID & frontend \texttt{chatterbox-de}; internal default \texttt{german\_male} & Separates the public API label from the internal Chatterbox voice selection. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The service returns an \texttt{X-Voice} header that includes the public voice name plus generation settings. In the current implementation, the returned voice header is derived from the fixed seed and chosen tuning values rather than from the raw frontend label alone. That is useful as debugging evidence because it exposes the effective synthesis configuration.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Supported languages listed for Chatterbox Multilingual V3.}
+    \label{tab:tts-supported-languages}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.16\textwidth}p{0.34\textwidth}X}
+        \toprule
+        Code & Language & Relevance to LocalLingo \\
+        \midrule
+        \texttt{ar} & Arabic & Shows multilingual breadth beyond the German tutoring target. \\
+        \texttt{da} & Danish & Example of supported Northern European output. \\
+        \texttt{de} & German & Directly relevant to LocalLingo's spoken tutor path. \\
+        \texttt{el} & Greek & Supported in the multilingual base model. \\
+        \texttt{en} & English & Useful for bilingual support phrases and testing. \\
+        \texttt{es} & Spanish & Supported in the multilingual base model. \\
+        \texttt{fi} & Finnish & Supported in the multilingual base model. \\
+        \texttt{fr} & French & Supported in the multilingual base model. \\
+        \texttt{he} & Hebrew & Supported in the multilingual base model. \\
+        \texttt{hi} & Hindi & Also available as a single-language fine-tune according to the upstream repository. \\
+        \texttt{it} & Italian & Supported in the multilingual base model. \\
+        \texttt{ja} & Japanese & Supported in the multilingual base model. \\
+        \texttt{ko} & Korean & Supported in the multilingual base model. \\
+        \texttt{ms} & Malay & Supported in the multilingual base model. \\
+        \texttt{nl} & Dutch & Supported in the multilingual base model. \\
+        \texttt{no} & Norwegian & Supported in the multilingual base model. \\
+        \texttt{pl} & Polish & Supported in the multilingual base model. \\
+        \texttt{pt} & Portuguese & Supported in the multilingual base model. \\
+        \texttt{ru} & Russian & Supported in the multilingual base model. \\
+        \texttt{sv} & Swedish & Supported in the multilingual base model. \\
+        \texttt{sw} & Swahili & Shows that the model coverage is not limited to European languages. \\
+        \texttt{tr} & Turkish & Supported in the multilingual base model. \\
+        \texttt{zh} & Chinese & Supported in the multilingual base model and also represented in the single-language pack~\cite{ResembleAI:2025}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Evaluated Use in LocalLingo}
+\label{subsec:tts-evaluated-use}
+
+The project evidence for TTS is integration evidence. The internal handoff and testing notes record successful \PATH{/api/tts} smoke tests returning \texttt{audio/wav}. The frontend also routes all spoken tutor playback through this endpoint in the final stack. This is enough to document that Chatterbox is wired into the product and functioning as designed.
+
+It is not enough to claim general German TTS quality across all prompts, dialects, or hardware. The report should therefore present TTS as a well-integrated local speech component whose behavior is stabilized for the LocalLingo demo, not as a fully benchmarked speech product.
+
+\section{Training Data and Model Background}
+\label{subsec:tts-training-background}
+
+LocalLingo does not train or fine-tune the TTS model. It uses Chatterbox as a released model family and relies on the model-level documentation provided by Resemble AI and the MLX packaging documentation provided by the MLX Community~\cite{ResembleAI:2025,ResembleAIHuggingFace:2025,MLXCommunityChatterbox:2025}. The broader TTS literature is still relevant because it explains why modern neural speech systems can trade off naturalness, expressivity, and computational efficiency in different ways~\cite{Tan:2021}.
+
+The current repository setup is best understood as deployment and conditioning work rather than model training. The important LocalLingo contribution is how the project constrains and packages the TTS model for a German tutor workflow.
+
+\section{Performance and Limitations}
+\label{subsec:tts-limitations}
+
+The main limitation is that raw TTS model capability is not identical to good tutor-audio behavior. Long, punctuation-heavy, or code-switched text can produce awkward output, which is why the service explicitly cleans quote characters, rewrites some colon patterns, and chunks longer text into safer synthesis segments. The upstream Chatterbox notes also emphasize that reference clips, \texttt{cfg\_weight}, and exaggeration tuning strongly affect pacing and speaker stability~\cite{ResembleAI:2025}.
+
+The second limitation is the German-only frontend assumption. The frontend currently forces the spoken line through \texttt{lang=de}, which means short English support phrases in A1 tutor responses are deliberately spoken with a German-oriented synthesis setting. This is acceptable for the prototype because the goal is a coherent German tutor voice, but it is still a quality tradeoff.
+
+\section{Example Code or Output}
+\label{subsec:tts-example}
+
+The direct usage examples that map best to the upstream model pages are the MLX quickstarts and the simple multilingual Python path:
+
+The basic MLX Python path is:
+
+\begin{Python}[caption={Minimal MLX Chatterbox Python usage}, label={lst:tts-mlx-python-basic}]
+## Import the MLX model loader and audio generation helper.
+from mlx_audio.tts.utils import load_model
+from mlx_audio.tts.generate import generate_audio
+
+## Load the local FP16 Chatterbox checkpoint.
+model = load_model("mlx-community/chatterbox-fp16")
+## Generate a German audio sample and save it with the given prefix.
+generate_audio(
+    model=model,
+    text="Hallo, dies ist ein Test.",
+    file_prefix="test_audio",
+)
+\end{Python}
+
+The upstream documentation also highlights voice cloning:
+
+\begin{Python}[caption={Chatterbox voice-cloning example}, label={lst:tts-mlx-python-voice-clone}]
+## Import the Chatterbox audio generation helper.
+from mlx_audio.tts.generate import generate_audio
+
+## Generate speech using a reference voice sample and transcript.
+generate_audio(
+    text="Hello, this is a test of Chatterbox voice cloning.",
+    model="mlx-community/chatterbox-fp16",
+    ref_audio="path_to_file.wav",
+    ref_text="Text transcript",
+    file_prefix="vc_output",
+)
+\end{Python}
+
+For multilingual generation, the language code is passed explicitly:
+
+\begin{Python}[caption={Multilingual Chatterbox example}, label={lst:tts-mlx-python-multilingual}]
+## Import the Chatterbox audio generation helper.
+from mlx_audio.tts.generate import generate_audio
+
+## Generate multilingual speech by passing an explicit language code.
+generate_audio(
+    text="Ola, tudo bem?",
+    model="mlx-community/chatterbox-fp16",
+    lang_code="pt",
+    file_prefix="multilingual_output",
+)
+\end{Python}
+
+LocalLingo does not use the model that directly because direct synthesis is not enough for the application. The project wrapper adds:
+
+\begin{enumerate}
+    \item a fixed-seed reproducibility path;
+    \item a generated reusable German reference voice;
+    \item safe chunking for longer tutor lines;
+    \item HTTP delivery as \texttt{audio/wav} to the browser;
+    \item thread serialization so MLX generation remains stable.
+\end{enumerate}
+
+The relevant response shape in the browser path is therefore not JSON but a WAV audio stream plus metadata headers, which is one more reason the application wraps the model instead of exposing a raw standalone script.
+
+\section{Further Reading}
+\label{subsec:tts-reading}
+
+The most useful reading path starts with the official Chatterbox repository and model documentation, then adds the MLX Community model-card material for local Apple-Silicon deployment, and finally uses broader neural TTS literature for context~\cite{ResembleAI:2025,ResembleAIHuggingFace:2025,MLXCommunityChatterbox:2025,ResembleAIChatterboxDemo:2025,Tan:2021}. For the report, those sources are more valuable than generic speech-synthesis summaries because they map directly onto the model family and runtime that LocalLingo actually uses.

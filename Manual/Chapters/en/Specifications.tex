@@ -1,0 +1,81 @@
+\chapter{Specifications}
+\label{ch:specifications}
+
+This chapter records the supported operating assumptions of the current LocalLingo release. It is intended as a compact technical reference for users who need to check the scope of the system without reading backend source code.
+
+\section{Frozen Runtime Stack}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|L{0.22\textwidth}|L{0.30\textwidth}|X|}
+\hline
+\textbf{Component} & \textbf{Active implementation} & \textbf{Location or identifier} \\
+\hline
+Backend & Python, FastAPI, Uvicorn, Pydantic & \FILE{Code/backend/app/} \\
+\hline
+Frontend & Vanilla HTML, CSS, JavaScript & \FILE{Code/frontend/} \\
+\hline
+ASR & MLX Whisper & MLX Community Whisper large-v3-turbo \\
+\hline
+LLM runtime & Ollama & OpenEuroLLM-German from \texttt{jobautomation} \\
+\hline
+TTS & Chatterbox through MLX audio & \FILE{Code/models/tts/chatterbox/}, voice label \texttt{chatterbox-de} \\
+\hline
+Storage & SQLite & \FILE{Code/data/progress.sqlite3} \\
+\hline
+Server address & FastAPI/Uvicorn & \FILE{http://127.0.0.1:8000} \\
+\hline
+\end{tabularx}
+\caption{Frozen LocalLingo runtime stack.}
+\end{table}
+
+\begin{tcolorbox}[colback=blue!5!white, colframe=blue!75!black, title=Scope Reminder]
+LocalLingo is intentionally focused on one local tutor product: German practice for A1--B1 learners with Conversation, Correction, and Vocabulary modes. It does \textbf{not} support arbitrary model switching, cloud-hosted multi-user deployment, or certified CEFR assessment in the frozen implementation.
+\end{tcolorbox}
+
+\section{Python Dependencies}
+
+The direct Python dependencies recorded in \FILE{Code/requirements.txt} are:
+
+\begin{lstlisting}
+fastapi==0.124.2
+uvicorn[standard]==0.38.0
+python-multipart==0.0.21
+pydantic==2.12.5
+mlx-whisper==0.4.3
+llama-cpp-python==0.3.23
+neutts==0.1.2
+soundfile>=0.12.1
+\end{lstlisting}
+
+The active TTS service additionally imports \texttt{mlx\_audio}, so the installation chapter includes \texttt{pip install -U mlx-audio}.
+
+\section{Important Paths}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|L{0.38\textwidth}|X|}
+\hline
+\textbf{Path} & \textbf{Purpose} \\
+\hline
+\FILE{start.sh} & Main startup script. Starts/checks Ollama, pulls the LLM if needed, activates \FILE{.venv}, and starts the backend with auto-restart behavior. \\
+\hline
+\FILE{stop.sh} & Stops the backend and any Ollama process started by \FILE{start.sh}. \\
+\hline
+\FILE{Code/backend/app/main.py} & FastAPI entry point and runtime configuration. \\
+\hline
+\FILE{Code/backend/app/services/} & ASR, LLM, TTS, and dictionary service wrappers. \\
+\hline
+\FILE{Code/data/} & Vocabulary JSON, dictionary JSON, and SQLite progress database. \\
+\hline
+\FILE{Code/eval/} & Evaluation cases, local model-comparison results, and evaluation scripts. \\
+\hline
+\end{tabularx}
+\caption{Important LocalLingo repository paths.}
+\end{table}

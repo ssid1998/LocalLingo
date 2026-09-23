@@ -1,0 +1,43 @@
+\tikzstyle{stackblock} = [rectangle, rounded corners=2pt, minimum width=3.05cm, minimum height=1.02cm, text width=2.78cm, text centered, align=center, draw=blue!60!black, fill=blue!12]
+\tikzstyle{sourceblock} = [stackblock, fill=cyan!14]
+\tikzstyle{runtimeblock} = [stackblock, fill=yellow!18]
+\tikzstyle{serviceblock} = [stackblock, fill=green!18]
+\tikzstyle{artifactblock} = [stackblock, minimum width=4.05cm, text width=3.65cm, fill=red!14]
+\tikzstyle{stackflow} = [->, >=stealth, draw=blue!60!black, line width=0.6pt]
+\tikzstyle{stacklabel} = [font=\scriptsize, text=black!70, fill=white, inner sep=1pt]
+
+\begin{tikzpicture}[scale=0.82, every node/.style={transform shape}]
+
+\node (whisper) [sourceblock] at (-2,0) {OpenAI Whisper\\ASR family};
+\node (mlxasr) [runtimeblock] at (3.2,0) {MLX ASR runtime\\Apple Silicon};
+\node (asrsvc) [serviceblock] at (8.4,0) {\texttt{mlx\_asr.py}\\audio to transcript};
+
+\node (openeuro) [sourceblock] at (-2,-2.4) {OpenEuroLLM-German\\Gemma 3 tune};
+\node (ollama) [runtimeblock] at (3.2,-2.4) {Ollama\\chat runtime};
+\node (llmsvc) [serviceblock] at (8.4,-2.4) {\texttt{llm\_tutor.py}\\transcript to JSON};
+
+\node (chatterbox) [sourceblock] at (-2,-4.8) {Chatterbox\\neural TTS model};
+\node (mlxtts) [runtimeblock] at (3.2,-4.8) {MLX TTS runtime\\local weights};
+\node (ttssvc) [serviceblock] at (8.4,-4.8) {\texttt{chatterbox\_tts.py}\\\texttt{tutor\_says} to WAV};
+
+\node (contract) [artifactblock] at (8.4,-7.4) {Learning artifacts\\transcript, correction, explanation, repeat, audio};
+\coordinate (feedbackbend) at (11.2,-7.4);
+
+\draw[stackflow] (whisper.east) -- node[stacklabel, above] {base model} (mlxasr.west);
+\draw[stackflow] (mlxasr.east) -- node[stacklabel, above] {runtime call} (asrsvc.west);
+
+\draw[stackflow] (openeuro.east) -- node[stacklabel, above] {model} (ollama.west);
+\draw[stackflow] (ollama.east) -- node[stacklabel, above] {chat API} (llmsvc.west);
+
+\draw[stackflow] (chatterbox.east) -- node[stacklabel, above] {model} (mlxtts.west);
+\draw[stackflow] (mlxtts.east) -- node[stacklabel, above] {runtime call} (ttssvc.west);
+
+\draw[stackflow] (asrsvc.south) -- node[stacklabel, above right] {transcript} (llmsvc.north);
+\draw[stackflow] (llmsvc.south) -- node[stacklabel, right] {spoken field} (ttssvc.north);
+\draw[stackflow]
+    (llmsvc.east) -| (feedbackbend)
+    |- node[stacklabel, above] {feedback}
+    (contract.east);
+\draw[stackflow] (ttssvc.south) -- node[stacklabel, above left] {audio output} (contract.north);
+
+\end{tikzpicture}

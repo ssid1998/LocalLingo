@@ -1,0 +1,102 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/General/commands.tex $
+% $Version: 1.0 $
+%
+% Shared LaTeX commands for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\graphicspath{{Images/}{General/}{../}}
+
+\definecolor{ShellColor}{RGB}{180, 30, 120}
+\definecolor{FileColor}{RGB}{80, 80, 180}
+\definecolor{PythonColor}{RGB}{100, 55, 155}
+\definecolor{mygreen}{rgb}{0,0.6,0}
+\definecolor{mygray}{rgb}{0.5,0.5,0.5}
+\definecolor{mymauve}{rgb}{0.58,0,0.82}
+
+\newcommand*\justify{%
+    \fontdimen2\font=0.4em%
+    \fontdimen3\font=0.2em%
+    \fontdimen4\font=0.1em%
+    \fontdimen7\font=0.1em%
+    \hyphenchar\font=`\-%
+}
+
+\newcommand{\InputLanguage}[2]{
+    \ifdefined\isGerman
+    \input{#1de/#2}
+    \else
+    \ifdefined\isEnglish
+    \input{#1en/#2}
+    \else
+    \input{#1de/#2}
+    \fi
+    \fi
+}
+
+\newcommand{\TRANS}[2]{
+    \ifdefined\isGerman
+    #1%
+    \else
+    \ifdefined\isEnglish
+    #2%
+    \else
+    #1%
+    \fi
+    \fi
+}
+
+\newcommand{\SHELL}[1]{\textcolor{ShellColor}{\texttt{\justify#1}}}
+\newcommand{\PYTHON}[1]{\textcolor{PythonColor}{\texttt{\justify#1}}}
+\newcommand{\FILE}[1]{\textcolor{FileColor}{\texttt{\justify#1}}\index{\TRANS{Datei}{File}!#1}}
+\newcommand{\PATH}[1]{\textcolor{FileColor}{\texttt{\justify#1}}}
+\newcommand{\FILELOC}[1]{\textcolor{FileColor}{\texttt{\justify#1}}}
+\newcommand{\URL}[1]{\textcolor{blue}{\url{#1}}}
+\newcommand{\HREF}[2]{\textcolor{blue}{\href{#1}{#2}}}
+\newcommand{\COMMAND}[1]{\texttt{#1}}
+\newcommand{\placeholder}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+
+\newcommand\pythonstyle{
+    \lstset{
+        backgroundcolor=\color{white},
+        basicstyle=\ttfamily\footnotesize,
+        breakatwhitespace=false,
+        breaklines=true,
+        captionpos=b,
+        commentstyle=\color{mygreen},
+        escapeinside={\%*}{*)},
+        extendedchars=true,
+        firstnumber=1,
+        frame=single,
+        keepspaces=true,
+        keywordstyle=\color{blue},
+        language=Python,
+        morekeywords={*,...},
+        numbers=left,
+        numbersep=5pt,
+        numberstyle=\tiny\color{mygray},
+        rulecolor=\color{black},
+        showspaces=false,
+        showstringspaces=false,
+        showtabs=false,
+        stepnumber=1,
+        stringstyle=\color{mymauve},
+        tabsize=2,
+        title=\lstname
+    }
+}
+
+\lstset{language=Python}
+
+\lstnewenvironment{Python}[1][]
+{
+    \pythonstyle
+    \lstset{#1}
+}
+{}
+
+\setlength{\parindent}{0pt}

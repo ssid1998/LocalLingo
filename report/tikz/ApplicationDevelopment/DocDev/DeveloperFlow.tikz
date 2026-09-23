@@ -1,0 +1,22 @@
+\tikzstyle{devblock} = [rectangle, rounded corners=2pt, minimum width=3.1cm, minimum height=1.0cm, text centered, align=center, draw=blue!60!black, fill=blue!14]
+\tikzstyle{svcblock} = [devblock, fill=green!18]
+\tikzstyle{storeblock} = [devblock, fill=red!16]
+\tikzstyle{uiblock} = [devblock, fill=cyan!16]
+\tikzstyle{modelblock} = [devblock, fill=yellow!20]
+\tikzstyle{devflow} = [->, >=stealth, draw=blue!60!black, line width=0.6pt]
+\begin{tikzpicture}[scale=0.78, every node/.style={transform shape}]
+    \node (frontend) [uiblock] at (-2,0) {Frontend\\\PATH{Code/frontend/}};
+    \node (main) [svcblock] at (3,0) {FastAPI entry\\\PATH{main.py}};
+    \node (services) [svcblock] at (8,0) {Services\\ASR, LLM, TTS, DB};
+    \node (models) [modelblock] at (13,0) {Underlying \\Local LLMs};
+
+    \node (data) [storeblock] at (3,-2.8) {Local data\\JSON + SQLite};
+    \node (docs) [devblock] at (8,-2.8) {Project docs\\comparison, testing, handoff};
+
+    \draw [devflow] (frontend.east) -- (main.west);
+    \draw [devflow] (main.east) -- (services.west);
+    \draw [devflow] (services.east) -- (models.west);
+    \draw [devflow] (services.south) -- (docs.north);
+    \draw [devflow] (main.south) -- (data.north);
+    \draw [devflow] (data.east) -- (docs.west);
+\end{tikzpicture}

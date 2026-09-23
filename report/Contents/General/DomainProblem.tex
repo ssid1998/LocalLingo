@@ -1,0 +1,173 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/DomainProblem.tex $
+% $Version: 1.0 $
+%
+% Domain problem chapter for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Domain Problem}
+\label{ch:domain-problem}
+
+LocalLingo belongs to the domain of computer-assisted language learning, but its problem is narrower than ``language learning with AI''. It asks how a local voice tutor can turn imperfect beginner German into useful practice without sending normal learner interaction to a cloud service. The guiding point is that the learner's sentence is not merely an input string. It is evidence of a developing language ability, and the system response must therefore be technically structured, pedagogically careful, and appropriate for the learner's CEFR level~\cite{CouncilOfEurope:2020,Chapelle:2001}.
+
+\section{Application Context}
+\label{sec:dom-prob-app}
+
+The application is a local AI-assisted German tutor for A1--B1 learners. In normal use, the learner opens a local browser interface, chooses a CEFR level, selects a practice mode, and either speaks or types a short German utterance. The system then returns a written response and, where appropriate, a spoken tutor reply. The active user-facing scope is deliberately small: conversation practice, sentence correction, and vocabulary practice.
+
+The application is best understood as a learning loop rather than as a chatbot. In conversation mode, the tutor keeps the learner speaking with short replies and light correction. In correction mode, the tutor must identify the main error, show a corrected sentence, explain the change, and invite the learner to repeat the corrected form. In vocabulary mode, the system supports recognition and recall through levelled word material and spoken examples. These modes follow the same educational idea: beginners need frequent, low-pressure practice with immediate feedback, but the feedback must not become so technical that it interrupts communication~\cite{EhsaniKnodt:1998,Shute:2008}.
+
+Figure~\ref{fig:domain-problem-boundary} shows the boundary of the domain problem. The input side contains learner language and learning context; the output side contains feedback, speech, and progress evidence. The risks below the main problem are included in the figure because they are part of the domain, not only part of software engineering.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{0.95\textwidth}{!}{%
+    \input{tikz/DomainProblem/ProblemBoundary.tikz}
+    }
+    \caption{Domain problem boundary for LocalLingo: learner speech or text and CEFR context must become useful feedback, spoken practice, and local progress evidence while quality risks remain visible.}
+    \label{fig:domain-problem-boundary}
+\end{figure}
+
+\section{Core Domain Problem}
+\label{sec:dom-prob-problem}
+
+The central problem can be stated as follows: given a learner's spoken or written German input, the chosen CEFR level, and the selected practice mode, produce feedback that is linguistically plausible, understandable for the learner, usable by the interface, speakable by the TTS component, and valuable as a progress record. This formulation is intentionally stricter than simply ``ask an LLM to correct German''. A free-form answer may sound helpful, but the product needs stable fields, consistent tone, and enough structure to support correction cards, audio playback, repeat practice, and later review.
+
+The language-learning side of the problem is also delicate. Beginner input is often short, hesitant, mixed with English, or grammatically incomplete. Correcting every detail can discourage the learner, while ignoring important errors can make practice unhelpful. Corrective-feedback research therefore matters here: useful feedback is not only the corrected form, but also the timing, clarity, and learner action that follows the correction~\cite{Ellis:2009,NassajiKartchava:2017}. LocalLingo addresses this by treating correction mode as a focused feedback task: identify the most important issue, explain it in beginner-friendly language, and ask for a repeat attempt.
+
+The technical side of the problem is that every stage can affect the educational result. If speech recognition mishears a learner, the tutor may correct the wrong sentence. If the local LLM produces invalid or inconsistent structured output, the user interface cannot reliably show the correction. If TTS fails or sounds unnatural, the voice-tutor experience weakens. If progress is not stored locally, the learner cannot review patterns across sessions. LocalLingo therefore treats ASR, LLM feedback, TTS, and local persistence as one connected tutoring pipeline rather than as separate demonstrations.
+
+\section{Learning Interaction Loop}
+\label{sec:dom-prob-learning-loop}
+
+The domain problem becomes clearer when it is described as a learning interaction loop. A learner begins with a small act of production: speaking or typing a sentence, choosing a level, and selecting the kind of practice. If the input is spoken, the system first has to create a transcript. The tutor then interprets the transcript together with the CEFR level and mode, identifies the most useful learning issue, and produces a response that can be shown, spoken, and stored. The learner is then expected either to continue the conversation, answer the vocabulary prompt, or repeat a corrected form.
+
+This loop matters because it shows LocalLingo as one connected tutoring process rather than as a set of isolated technologies. ASR is not valuable here because transcription is interesting by itself; it is valuable because a learner's speech needs to become usable evidence for feedback. The LLM is not valuable because it can write fluent text in general; it is valuable only if it preserves the learner's intended meaning, explains the relevant issue at the right level, and returns a predictable structure. TTS is not an ornamental feature; it closes the spoken-practice loop by making the tutor response audible. Local storage is not merely an implementation convenience; it allows repeat attempts, mistake types, and session history to become reviewable learning evidence.
+
+\begin{table}[htbp]
+    \centering
+    \caption{LocalLingo learning loop and the domain purpose of each step.}
+    \label{tab:domain-problem-learning-loop}
+    \begin{tabularx}{\textwidth}{p{0.23\textwidth}X}
+        \toprule
+        \textbf{Loop step} & \textbf{Domain purpose} \\
+        \midrule
+        Learner input & Captures a spoken or typed attempt that represents the learner's current German production. \\
+        CEFR and mode context & Tells the tutor how difficult the explanation should be and whether the turn is conversation, correction, or vocabulary practice. \\
+        ASR or direct text path & Converts speech into a transcript or passes typed text directly into the tutor workflow. \\
+        Tutor interpretation & Selects the most relevant learning issue and produces structured feedback rather than free-form chat. \\
+        Spoken and written response & Gives the learner both readable correction/explanation and audible practice output. \\
+        Repeat or continuation & Turns feedback into active practice instead of a one-way answer. \\
+        Local progress record & Preserves sessions, repeat attempts, conversation turns, and mistake types for review and monitoring. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Data Acquisition}
+\label{sec:dom-prob-data-acq}
+
+Data acquisition in this project has three sources. The first source is learner interaction during use. Spoken input is captured as a short audio recording and transcribed locally; typed input enters the same tutor flow without the transcription step. The learner also provides context by selecting a CEFR level and a practice mode. This context matters because the same sentence may require different feedback at A1 and B1.
+
+The second source is curated learning material. In the active setup, this mainly means levelled vocabulary and a small dictionary resource stored in local JSON files. These resources are not a harvested learner corpus. They are controlled project resources that help keep beginner content within the intended A1--B1 range.
+
+The third source is progress data created during use. Tutor sessions, repeat attempts, and conversation turns are stored in a local SQLite database. SQLite is appropriate for this prototype because it provides a lightweight local database without a separate server process~\cite{SQLite:2026}. A separate small correction-evaluation set is also stored for qualitative testing. This set contains scripted A1 and A2 cases and is used to inspect whether the tutor response focuses on the intended error type. The application does not download an external learner dataset and does not claim to train a model on user data.
+
+\section{Data Quantity and Scope}
+\label{sec:dom-prob-quantity}
+
+The current data quantity is modest and should be read honestly. Table~\ref{tab:domain-problem-data-quantity} summarizes the relevant quantities. The vocabulary seed is the largest curated resource in the active setup, while the correction-evaluation set is intentionally compact. Runtime data grows only when the learner uses the system, so its size depends on actual sessions rather than on a pre-existing corpus.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Current LocalLingo data quantities relevant to the domain problem.}
+    \label{tab:domain-problem-data-quantity}
+    \begin{tabularx}{\textwidth}{p{0.31\textwidth}X}
+        \toprule
+        \textbf{Data category} & \textbf{Current quantity and meaning} \\
+        \midrule
+        Vocabulary seed & 1239 A1 entries, 1016 A2 entries, and 1388 B1 entries. This is the main active vocabulary resource in the current implementation. \\
+        Dictionary support data & 378 core dictionary entries for common word lookup in the click-to-translate feature. \\
+        Qualitative correction set & 10 scripted A1/A2 correction cases. \\
+        Runtime progress data & Grows with sessions, repeat attempts, and conversation turns. The current database contains 197 sessions, 6 repeat attempts, and 140 conversation turns. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+These quantities are sufficient for a focused prototype, but they are not sufficient for claims about broad German-learning coverage or statistically representative learner behaviour. This distinction is important because the system uses local inference and prompt design; it does not train a new language model from a large learner corpus.
+
+\section{Data Quality}
+\label{sec:dom-prob-quality}
+
+Data quality is not a single property in this project. It changes as data moves from speech to transcript, from transcript to tutor feedback, from tutor feedback to spoken output, and from tutor feedback to local history. Speech recognition is especially important because second-language speech can include hesitation, non-native pronunciation, background noise, and mixed-language fragments. Whisper-style models provide a strong multilingual ASR basis~\cite{Radford:2023,OpenAIWhisper:2022}, but language-learning input is still more fragile than clean dictation. A transcript error can easily become a wrong correction.
+
+The LLM output has a different quality risk. The tutor response must be fluent enough for the learner, but also structured enough for the product. In correction mode, the important fields include what the learner said, the corrected sentence, the explanation, the spoken tutor response, the repeat prompt, the CEFR level, and the mistake type. If the model returns invalid structure, over-corrects a beginner sentence, or explains a small error with advanced grammar terminology, the response may be technically generated but educationally weak. This is why the project treats schema reliability and CEFR fit as quality issues, not only as presentation details.
+
+The curated resources also need quality control. Their level labels must be plausible, examples should not contradict the intended level, and resource shapes must remain consistent enough for the application to use them. Finally, the local progress database must preserve the learning signal without turning operational metadata into false learning evidence. A timestamp is useful for ordering sessions, but the transcript, correction, explanation, repeat result, and mistake type are what matter pedagogically.
+
+\section{Data Relevance}
+\label{sec:dom-prob-relevance}
+
+The relevant data is the data that helps answer whether the tutor gave useful practice. The learner transcript matters because it is the starting point for correction. The CEFR level matters because feedback that is useful at B1 may be confusing at A1. The practice mode matters because a conversation reply, a correction card, and a vocabulary prompt have different success criteria. The corrected sentence and explanation matter because they show what the learner is expected to understand. The repeat prompt and repeat attempt matter because they turn passive feedback into active practice.
+
+Mistake type is also relevant, but it should be interpreted carefully. A label such as article, word order, tense, or vocabulary can help summarize recurring difficulty, yet it is not a full linguistic diagnosis. It is a practical monitoring signal for the prototype. This restrained interpretation keeps the data useful without overstating what it proves.
+
+\section{Outliers}
+\label{sec:dom-prob-outliers}
+
+Outliers in LocalLingo are not always bad data. A very short sentence, an unusual accent, a long pause, or a mixed English-German phrase may be exactly what a beginner produces in real practice. Removing such inputs automatically would make the tutor less realistic. Background noise and very long utterances are more difficult because they may produce unreliable transcripts, but even then the system should fail carefully rather than silently inventing a clean sentence.
+
+Unsupported vocabulary is another important outlier. A beginner may use a word outside the current resource set because the word is personally relevant. The correct response is not to reject the sentence only because the curated data does not contain the word. The tutor should still respond to the sentence while keeping the explanation at the selected level. This is one reason why LocalLingo combines curated resources with an LLM instead of using only fixed exercises.
+
+Table~\ref{tab:domain-problem-outliers} collects common outlier cases and the treatment they deserve. The guiding idea is that unusual learner behaviour should usually be preserved and answered at the chosen CEFR level.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Common outlier cases in LocalLingo and their expected treatment.}
+    \label{tab:domain-problem-outliers}
+    \begin{tabularx}{\textwidth}{p{0.32\textwidth}X}
+        \toprule
+        \textbf{Outlier example} & \textbf{Expected treatment} \\
+        \midrule
+        Mixed English and German in one sentence. & Treat as realistic learner behaviour and respond at the chosen level. \\
+        Unusual pronunciation or a hesitant utterance. & Preserve the attempt where possible and avoid over-correction. \\
+        Vocabulary outside the current curated resources. & Use the tutor model to explain simply rather than rejecting the input. \\
+        Very long utterance or background noise. & Attempt transcription, but fail carefully if the transcript is unreliable. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Anomalies}
+\label{sec:dom-prob-anomalies}
+
+Anomalies are different from outliers because they indicate that the tutoring loop has failed or may mislead the learner. An empty transcript after speech input is an anomaly. A hallucinated correction, where the tutor corrects a sentence the learner did not say, is an anomaly. Broken structured output is an anomaly because the interface may not know which text to show or speak. Failed audio output is an anomaly because the voice-tutor experience depends on hearing the response. Repeated wrong feedback is a deeper anomaly because it can train the learner in the wrong direction.
+
+Table~\ref{tab:domain-problem-anomalies} separates the most important anomaly cases and the action they require. Outliers should often be handled as valid learning behaviour. Anomalies should be detected, surfaced, and used to improve prompts, validation, resource quality, or runtime checks.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Common anomaly cases in LocalLingo and their expected treatment.}
+    \label{tab:domain-problem-anomalies}
+    \begin{tabularx}{\textwidth}{p{0.32\textwidth}X}
+        \toprule
+        \textbf{Anomaly example} & \textbf{Expected treatment} \\
+        \midrule
+        Empty transcript after a speech recording. & Ask the learner to try again or check microphone/noise conditions. \\
+        Tutor returns invalid structured feedback. & Recover or reject the response before showing misleading output. \\
+        Correction changes the meaning of the learner sentence. & Flag for evaluation and prompt improvement. \\
+        TTS produces no usable audio. & Keep written feedback visible and report the voice failure. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+These definitions also support later quality checks. Evaluation can test whether tutor responses are useful and level-appropriate, while monitoring can track whether empty transcripts, invalid structured output, failed audio, and repeated weak feedback occur often enough to require a design change.
+
+\section{Domain-Specific Success Criteria}
+\label{sec:dom-prob-success-criteria}
+
+For this domain chapter, success does not mean proving that LocalLingo is a complete language school or a certified tutor. It means defining a problem that can be implemented and evaluated honestly. A successful tutor turn should preserve the learner's intended meaning, produce a correction only when one is useful, explain the issue in language suitable for the selected CEFR level, and provide a spoken response that supports practice. The response should also remain structured enough for the interface and storage layer to use reliably.
+
+The local-first goal is part of these criteria. Normal learner interaction should be processable on the user's machine after the required models and packages are available, and progress should be reviewable without sending transcripts to an external tutoring service. At the same time, the limitations must remain visible: ASR can mishear learners, local LLMs can overcorrect or hallucinate, TTS can fail, and the curated resources and evaluation cases are limited. These criteria connect the domain problem to later quality checks, where the same concerns become concrete tests rather than general aspirations.

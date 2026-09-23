@@ -1,0 +1,105 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/DataOverview.tex $
+% $Version: 1.0 $
+%
+% Application data chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Application Data}
+\label{ch:application-data}
+
+\section{Structure}
+
+LocalLingo does not rely on one monolithic dataset. The application uses several data families, each with a different role in the learning workflow:
+
+\begin{itemize}
+    \item \textbf{Live learner input:} microphone audio uploads or typed text sent to the backend during a tutor turn;
+    \item \textbf{Curated JSON resources:} vocabulary and dictionary content stored under \PATH{Code/data/};
+    \item \textbf{Runtime progress data:} session history, conversation turns, and stored tutor records in SQLite;
+    \item \textbf{Derived response data:} transcripts, corrected sentences, explanations, tutor lines, and repeat prompts generated during runtime.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main LocalLingo application-data families.}
+    \label{tab:app-data-families}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.18\textwidth}p{0.26\textwidth}X}
+        \toprule
+        Data family & Main location & Role in the product \\
+        \midrule
+        Vocabulary resource & \PATH{Code/data/vocab\_a1\_a2\_b1\_seed.json} & Local vocabulary trainer content grouped by CEFR level and theme. \\
+        Core dictionary & \PATH{Code/data/de\_en\_core\_dict.json} & Fast German-to-English lookup for click-to-translate support. \\
+        Progress database & \PATH{Code/data/progress.sqlite3} & Session history, conversation turns, and stored tutor records. \\
+        Request data & FastAPI form and upload payloads & Learner audio, transcript text, CEFR level, and practice mode. \\
+        Response data & Pydantic response schemas & Structured tutor output for conversation, correction, and vocabulary acknowledgement. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Size}
+
+The current repository contains three main persistent data files in \PATH{Code/data/}. Their approximate scope is already enough for a meaningful local prototype:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Current persistent LocalLingo data scope.}
+    \label{tab:app-data-size}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.32\textwidth}p{0.18\textwidth}X}
+        \toprule
+        Artifact & Current size indicator & Notes \\
+        \midrule
+        \PATH{vocab\_a1\_a2\_b1\_seed.json} & 3643 entries & Split into A1, A2, and B1 groups. The file contains 1239 A1, 1016 A2, and 1388 B1 entries. \\
+        \PATH{de\_en\_core\_dict.json} & 379 top-level headwords & Fast fallback dictionary for tooltip-style translation support. \\
+        \PATH{progress.sqlite3} & User-dependent runtime rows & Stores sessions, conversation traces, and other runtime evidence created during use. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The vocabulary file is the largest curated learning resource. It also has meaningful topical coverage: each CEFR level currently spans 12 theme groups. This is enough to support the visible vocabulary mode without requiring network access or a separate content server.
+
+\section{Format}
+
+The persistent application data uses simple local formats:
+
+\begin{itemize}
+    \item \textbf{JSON} for vocabulary and dictionary resources;
+    \item \textbf{SQLite} for runtime progress and session history;
+    \item \textbf{multipart/form-data} for incoming learner requests to \PATH{/api/transcribe} and \PATH{/api/tutor};
+    \item \textbf{JSON API responses} for structured tutor feedback;
+    \item \textbf{WAV bytes} for spoken tutor output returned by \PATH{/api/tts}.
+\end{itemize}
+
+This format choice is pragmatic. JSON is easy to inspect and edit during development. SQLite is enough for a single-machine local tutor and keeps the data layer self-contained. The API formats also mirror the actual product flow: form input arrives from the browser, structured JSON returns to the frontend, and TTS audio is streamed back as \texttt{audio/wav}.
+
+\section{Anomalies}
+
+The most important anomalies in LocalLingo are not corrupt files. They are runtime mismatches between intended learning data and actual system interpretation:
+
+\begin{itemize}
+    \item ASR can mishear short beginner utterances;
+    \item a typed transcript and a spoken transcript may behave differently if language hints are not aligned;
+    \item the tutor model can over-correct already acceptable learner German;
+    \item vocabulary JSON is curated content, so gaps or uneven topical coverage remain possible;
+    \item session data depends on local use and is not statistically representative of a wider learner population.
+\end{itemize}
+
+For that reason, the application should be described as data-clean but behavior-sensitive. The stored files are simple and inspectable, while the main anomalies arise during inference and interaction rather than in the persistence format itself.
+
+\section{Origin}
+
+The LocalLingo data origin is mixed by design:
+
+\begin{itemize}
+    \item vocabulary and dictionary files are curated local resources prepared for the project;
+    \item learner transcripts, correction outputs, and stored session records originate from real application interaction;
+    \item conversation turns originate from the conversation mode dialogue loop;
+    \item the tutor outputs are derived data created locally by the ASR, LLM, and TTS pipeline.
+\end{itemize}
+
+This origin mix fits the product goal. LocalLingo is not a model-training project built on a large external learner corpus. It is an application project that combines small curated learning resources with live learner interaction and locally generated tutor feedback.

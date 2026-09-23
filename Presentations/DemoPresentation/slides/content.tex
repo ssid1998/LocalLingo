@@ -1,0 +1,444 @@
+\Mysection{Introduction}
+
+\STANDARD{Why LocalLingo?}
+{
+    \Large LocalLingo is a \textbf{local-first German voice tutor} for A1--B1 learners.
+
+    \vspace{0.35cm}
+    \normalsize
+    \begin{itemize}
+        \item Learners need frequent speaking practice and immediate feedback between formal classes.
+        \item Generic chatbots do not always provide structured corrections, explanations, and repeat prompts.
+        \item LocalLingo combines ASR, structured LLM feedback, TTS, and SQLite progress storage in one local application.
+        \item Local inference improves privacy, reproducibility, and control over the runtime stack.
+    \end{itemize}
+}
+
+\Mysection{Methodology and System Setup}
+
+\STANDARD{Methodology - KDD}
+{
+    \centering
+    \resizebox{0.98\textwidth}{!}{%
+        \input{../../report/tikz/Methodology/KDD/LocalKddPipeline.tikz}%
+    }
+
+}
+
+\STANDARD{Methodology - KDD}
+{
+    \scriptsize
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabular}{>{\bfseries}p{0.25\textwidth}p{0.65\textwidth}}
+        \toprule
+        Diagram block & Presentation phrase \\
+        \midrule
+        Local Data & SQLite tutor history; vocabulary JSON; dictionary JSON; evaluation data. \\
+        Data Selection & Learner audio/text; CEFR level; Conversation, Correction, or Vocabulary mode. \\
+        Preprocessing & Audio/text preparation; backend normalization; local JSON loading. \\
+        Prompt Transformation & Structured LLM prompts for Conversation/Correction; quiz cards for Vocabulary. \\
+        ASR, LLM, TTS & MLX Whisper transcription; OpenEuroLLM feedback; Chatterbox WAV audio. \\
+        Evaluation/Monitoring & Health checks; JSON checks; correction tests; TTS tests; history and statistics. \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.2cm}
+    \small The upper loop is runtime input $\rightarrow$ local inference $\rightarrow$ tutor result. The lower loop is development and verification. This is not model training.
+}
+
+% \STANDARD{Existing Local-First Tutor Loop}
+% {
+%     \centering
+%     \resizebox{0.98\textwidth}{!}{%
+%         \input{../../report/tikz/Introduction/TutorLoop.tikz}%
+%     }
+
+%     \vspace{0.2cm}
+%     \small Mic input is transcribed, passed to the LLM tutor, converted into spoken output, and recorded locally for progress/history.
+% }
+
+\STANDARD{Local Model Stack}
+{
+    \small
+    All inference, storage, and audio generation stays on the local machine.
+
+    \vspace{0.2cm}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{>{\bfseries}p{0.10\textwidth}p{0.32\textwidth}p{0.45\textwidth}}
+        \toprule
+        Component & Model / Tool & Role in LocalLingo \\
+        \midrule
+        ASR & MLX Whisper \newline \texttt{whisper-large-v3-turbo} & Transcribes learner speech into text on Apple Silicon \\
+        LLM & Ollama \newline \texttt{OpenEuroLLM-German} & Generates conversation replies and structured correction JSON \\
+        TTS & Chatterbox \newline \texttt{chatterbox-de} & Produces German WAV tutor audio locally \\
+        Storage & SQLite \newline \texttt{progress.sqlite3} & Keeps sessions, turns, repeats, and progress history \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.2cm}
+    \scriptsize
+    No learner data is sent to cloud APIs; the backend orchestrates MLX, Ollama, Chatterbox in one local loop.
+}
+
+\Mysection{Local AI Components}
+
+\STANDARD{ASR: MLX Whisper}
+{
+    \begin{itemize}
+        \item ASR means \textbf{Automatic Speech Recognition}: it converts learner audio into text.
+        \item LocalLingo uses MLX Whisper for local Apple Silicon transcription.
+        \item In correction mode, the backend passes a German language hint; other modes can stay bilingual/automatic.
+        \item Typed input uses a manual-transcript fallback, so the final demo can continue even if microphone audio fails.
+    \end{itemize}
+
+    \vspace{0.2cm}
+    \scriptsize
+    Model reference: \url{https://huggingface.co/mlx-community/whisper-large-v3-turbo}
+}
+
+\STANDARD{LLM Tutor: OpenEuroLLM-German}
+{
+    \begin{itemize}
+        \item OpenEuroLLM-German is used through Ollama as the final tutor LLM.
+        \item It produces conversation replies and correction feedback.
+        \item The backend does not ask for arbitrary free-form text; it asks for mode-specific JSON fields.
+        \item Tuned service settings include \texttt{temperature=0.35}, \texttt{top\_p=0.88}, \texttt{repeat\_penalty=1.15}, and \texttt{max\_tokens=512}.
+    \end{itemize}
+
+    \vspace{0.2cm}
+    \scriptsize
+    Model reference: \url{https://ollama.com/jobautomation/OpenEuroLLM-German}
+}
+
+
+
+
+
+\STANDARD{TTS: ResembleAI Chatterbox}
+{
+    \begin{itemize}
+        \item TTS means \textbf{Text-to-Speech}: it turns the tutor response into audio.
+        \item LocalLingo uses Chatterbox for the German spoken tutor line.
+        \item Final behavior sends the whole \texttt{tutor\_says} line to Chatterbox with German language settings.
+        \item Tuned settings include fixed seed \texttt{42}, \texttt{cfg\_weight=0.3}, \texttt{exaggeration=0.7}, \texttt{temperature=0.7}, and fast speed \texttt{1.3} for demo playback.
+    \end{itemize}
+
+    \vspace{0.15cm}
+    \scriptsize
+    References: \url{https://huggingface.co/ResembleAI/chatterbox} \quad \url{https://huggingface.co/mlx-community/chatterbox-fp16}
+}
+
+\STANDARD{Special Mention: MLX}
+{
+    \begin{itemize}
+        \item MLX is Apple’s machine-learning framework/ecosystem for efficient local inference on Apple Silicon.
+        \item Hugging Face's \texttt{mlx-community} hosts model ports that can run through MLX tooling.
+        \item In LocalLingo, MLX is especially important for local ASR and TTS execution.
+        \item The final LLM runs through Ollama, while MLX helps keep the voice pipeline local and practical on the laptop.
+    \end{itemize}
+
+    \vspace{0.2cm}
+    \scriptsize
+    MLX community reference: \url{https://huggingface.co/mlx-community}
+}
+
+\Mysection{LocalLingo Tutor Modes}
+
+\STANDARD{Three Final Tutor Modes}
+{
+    \centering
+    \begin{minipage}[t]{0.30\textwidth}
+        \centering
+        \IfFileExists{img/icons/conversation.png}{\includegraphics[height=0.23\textheight]{img/icons/conversation1.png}}{}\\[0.2cm]
+        \textbf{Conversation}\\[0.1cm]
+        \vspace{0.4cm}
+        \small Open speaking practice with light correction.
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.30\textwidth}
+        \centering
+        \IfFileExists{img/icons/correction.png}{\includegraphics[height=0.23\textheight]{img/icons/correction1.png}}{}\\[0.2cm]
+        \textbf{Correction}\\[0.1cm]
+        \vspace{0.4cm}
+        \small One sentence corrected, explained, and repeated.
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.30\textwidth}
+        \centering
+        \IfFileExists{img/icons/vocab.png}{\includegraphics[height=0.2\textheight]{img/icons/vocab1.png}}{}\\[0.2cm]
+        \textbf{Vocabulary}\\[0.1cm]
+        \vspace{0.4cm}
+        \small Local JSON quiz with word cards and TTS.
+    \end{minipage}
+}
+
+\Mysection{Mode 1: Conversation}
+
+\STANDARD{Conversation Mode}
+{
+
+   \centering
+    \resizebox{0.98\textwidth}{!}{%
+        \input{../../report/tikz/Introduction/TutorLoop.tikz}%
+    \vspace{0.2cm}
+        }
+    \\
+    \vspace{0.5cm}
+    \small Conversation mode prioritizes fluency: it keeps the exchange moving and only gives light correction when useful.
+
+}
+
+
+
+
+
+
+\STANDARD{Conversation Mode}
+{
+    \centering
+    \IfFileExists{img/conversation.png}{\includegraphics[width=1.0\textwidth,height=1.0\textheight,keepaspectratio]{img/conversation.png}}{}
+
+    % \vspace{0.15cm}
+    % \small Minimal voice-first screen with visible CEFR and mode controls.
+}
+
+\Mysection{Mode 2: Correction}
+
+\STANDARD{Correction Mode}
+{
+    \centering
+    \resizebox{0.98\textwidth}{!}{%
+        \tikzstyle{mainblock} = [rectangle, rounded corners=2pt, minimum width=2.70cm, minimum height=1.15cm, text centered, align=center, draw=blue!60!black, fill=blue!18]
+        \tikzstyle{dbblock} = [mainblock, fill=red!18]
+        \tikzstyle{modelblock} = [mainblock, fill=yellow!22]
+        \tikzstyle{mineblock} = [mainblock, fill=green!22]
+        \tikzstyle{flow} = [->, >=stealth, draw=blue!60!black]
+        \tikzstyle{dbflow} = [<->, >=stealth, draw=red!70!black, dashed]
+        \begin{tikzpicture}[scale=0.82, every node/.style={transform shape}]
+            \node (input) [mainblock] at (0,0) {Learner\\speech/text};
+            \node (asr) [modelblock] at (4.0,0) {ASR\\{\footnotesize Whisper}};
+            \node (llm) [mineblock] at (8.0,0) {LLM\\{\footnotesize correction JSON}};
+            \node (tts) [modelblock] at (12.0,0) {TTS\\{\footnotesize Chatterbox}};
+            \node (audio) [mainblock] at (16.0,0) {Audio\\playback};
+            \node (ui) [mainblock] at (12.0,2.0) {Correction\\ UI Element*};
+            \node (store) [dbblock, minimum width=3.8cm] at (8.0,-1.75) {SQLite\\corrections};
+            \draw [flow] (input.east) -- (asr.west);
+            \draw [flow] (asr.east) -- (llm.west);
+            \draw [flow] (llm.east) -- (tts.west);
+            \draw [flow] (llm.north) |- (ui.west);
+            \draw [flow] (tts.east) -- (audio.west);
+            \draw [dbflow] (llm.south) -- (store.north);
+        \end{tikzpicture}%
+    }
+
+   
+    \vspace{0.5cm}
+    \tiny *Appears after Audio Playback
+
+    \vspace{0.15cm}
+    \small Correction mode prioritizes accuracy: the LLM produces structured JSON that feeds both TTS/audio and the correction UI element.\\
+}
+
+\STANDARD{Correction Mode}
+{
+    \centering
+    \IfFileExists{img/correctionEN.png}{\includegraphics[width=1.0\textwidth,height=1.0\textheight,keepaspectratio]{img/correctionEN.png}}{}
+
+%     \vspace{0.1cm}
+%     \scriptsize
+%     Example: \texttt{Ich habe ein Hund} $\rightarrow$ \texttt{Ich habe einen Hund}. The card separates the learner sentence, corrected form, explanation, repeat prompt, and spoken tutor response.
+}
+
+\Mysection{Mode 3: Vocabulary}
+
+\STANDARD{Vocabulary Mode }
+{
+    \centering
+    \tikzstyle{mainblock} = [rectangle, rounded corners=2pt, minimum width=2.70cm, minimum height=1.05cm, text centered, align=center, draw=HSELblau, fill=blue!16]
+    \tikzstyle{datablock} = [mainblock, fill=yellow!22]
+    \tikzstyle{serviceblock} = [mainblock, fill=green!22]
+    \tikzstyle{flow} = [->, >=stealth, draw=HSELblau]
+
+    \begin{tikzpicture}[scale=0.7, every node/.style={transform shape}]
+        \node (json) [mainblock] at (0,0) {JSON\\Vocab};
+        \node (frontend) [mainblock] at (5,0) {Frontend\\Quiz UI Element};
+        \draw [flow] (json.east) -- (frontend.west);
+    \end{tikzpicture}\par
+
+    \vspace{0.5cm}
+
+    \begin{tikzpicture}[scale=0.7, every node/.style={transform shape}]
+        \node (word) [mainblock] at (0,0) {Word/Usage\\Sentence*};
+        \node (tts) [serviceblock] at (5,0) {TTS\\Text to Speech};
+        \node (audio) [mainblock] at (10,0) {Audio\\Playback};
+        \draw [flow] (word.east) -- (tts.west);
+        \draw [flow] (tts.east) -- (audio.west);
+    \end{tikzpicture}\par
+
+    \vspace{0.3cm}
+    \tiny *Each new word is automatically read aloud by the local TTS. \\
+    \vspace{0.5cm}
+    \small Vocabulary mode is an extra local practice layer. The visible trainer normally uses JSON data, UI logic, and TTS rather than ASR or the main LLM correction path.
+}
+
+\STANDARD{Vocabulary Mode}
+{
+    \centering
+    \IfFileExists{img/vocab.png}{\includegraphics[width=1.0\textwidth,height=1.0\textheight,keepaspectratio]{img/vocab.png}}{}
+
+    % \vspace{0.15cm}
+    % \small Local word practice with answer choices, example sentence/audio, and progress feedback.
+}
+
+\Mysection{Challenges and Resolutions}
+
+\STANDARD{Challenge 1: Unreliable Free-form LLM Output}
+{
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \textbf{Problem}
+            \begin{itemize}
+                \item Free-form LLM replies can be verbose, off-topic, or hard to parse.
+                \item The UI needs stable fields for correction cards, subtitles, and TTS.
+                \item If one field is missing, the learner's correction flow breaks.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \textbf{Fix implemented}
+            \begin{itemize}
+                \item Conversation and Correction use mode-specific JSON response formats.
+                \item The backend validates required fields before rendering the response.
+                \item Malformed output triggers a stricter JSON-only retry.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+}
+
+\STANDARD{Structured LLM Output}
+{
+    \small
+    \textbf{Structured correction response.} The LLM response is treated as a fixed JSON object: each field has one frontend job, and only \texttt{tutor\_says} is sent to speech synthesis.
+
+    \vspace{0.15cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \scriptsize
+            \begin{tcolorbox}[colback=blue!5,colframe=HSELblau,title=Correction JSON response,boxrule=0.9pt,fonttitle=\bfseries\scriptsize,boxsep=1pt,left=2pt,right=2pt,top=1pt,bottom=1pt]
+                \tiny\ttfamily\raggedright
+                \{\\
+                \quad "you\_said": "Ich habe ein Hund",\\
+                \quad "correct\_version": "Ich habe einen Hund",\\
+                \quad "explanation": "Article/case correction...",\\
+                \quad "tutor\_says": "Sag: Ich habe einen Hund.",\\
+                \quad "repeat\_prompt": "Ich habe einen Hund.",\\
+                \quad "mistake\_type": "grammar"\\
+                \}
+            \end{tcolorbox}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \scriptsize
+            \begin{tcolorbox}[colback=blue!5,colframe=HSELblau,title=Field mapping,boxrule=0.9pt,fonttitle=\bfseries\scriptsize,boxsep=1pt,left=2pt,right=2pt,top=1pt,bottom=1pt]
+                \tiny\raggedright
+                \texttt{you\_said} / \texttt{correct\_version} $\rightarrow$ \textcolor{HSELblau}{learner input vs. corrected sentence};\\
+                \texttt{explanation} / \texttt{explanation\_en} $\rightarrow$ \textcolor{HSELblau}{correction explanation + EN/DE toggle};\\
+                \texttt{tutor\_says} $\rightarrow$ \textcolor{HSELblau}{only field sent to Chatterbox TTS};\\
+                \texttt{repeat\_prompt} $\rightarrow$ \textcolor{HSELblau}{practice line the learner repeats};\\
+                \texttt{mistake\_type} $\rightarrow$ \textcolor{HSELblau}{tag for progress statistics}.
+            \end{tcolorbox}
+        \end{column}
+    \end{columns}
+}
+
+\STANDARD{Challenge 2: Choosing a Local LLM}
+{
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \textbf{Problem}
+            \begin{itemize}
+                \item The tutor must run locally, handle German grammar well, and return valid structured output.
+                \item Not every local model follows a strict JSON schema or produces fluent German corrections.
+                \item Latency and memory use must stay acceptable on Apple Silicon.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \textbf{Fix implemented}
+            \begin{itemize}
+                \item Compared four candidate models on 30 A1/A2/B1 German correction cases.
+                \item Scored JSON validity, correction accuracy, German fluency, and response latency.
+                \item Selected OpenEuroLLM-German via Ollama as the final tutor LLM.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+}
+
+\STANDARD{LLM Model Comparison}
+{
+    \scriptsize
+    \begin{tabular}{p{0.30\textwidth}cccc}
+        \toprule
+        Model & JSON OK & Corrections OK & Meaning & Avg latency \\
+        \midrule
+        OpenEuroLLM-German & \textbf{30/30} & \textbf{25/30} & \textbf{30/30} & 15.5s \\
+        SmolLM3 German Teacher & 24/30 & 7/30 & 24/30 & 2.1s \\
+        Qwen3 German Teacher & 21/30 & 10/30 & 21/30 & 10.3s \\
+        Gemma4 & 23/30 & 16/30 & 23/30 & 14.1s \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item 30 correction cases were tested across A1, A2, and B1.
+        \item OpenEuroLLM-German was selected because correction quality and JSON reliability mattered more than raw speed.
+    \end{itemize}
+}
+
+\STANDARD{Challenge 3: TTS Voice/Prosody Stability}
+{
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \textbf{Problem}
+            \begin{itemize}
+                \item Generated speech varied in speed, tone, or pronunciation between runs.
+                \item Long German tutor lines sounded unnatural or were cut off.
+                \item Inconsistent voice conditioning made the tutor feel less reliable.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \textbf{Fix implemented}
+            \begin{itemize}
+                \item Reset Chatterbox/MLX seed to \texttt{42} and cached reference-voice conditionals.
+                \item Tuned speech sampling: \texttt{cfg\_weight=0.3}, \texttt{exaggeration=0.7}, \texttt{temperature=0.7}.
+                \item Used \texttt{chatterbox-de}, \texttt{lang=de}, and fast demo speed \texttt{1.3}.
+                \item Limited long inputs with \texttt{max\_new\_tokens=600} and safe German text cleanup.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+}
+
+\Mysection{Limitations and Future Work}
+
+\STANDARD{Limitations}
+{
+    \small
+    \begin{itemize}
+        \item Local-first use still depends on prepared MLX, Ollama, and Chatterbox model downloads.
+        \item OpenEuroLLM-German gives the best corrections, but averaged \textbf{15.5s} in the 30-case benchmark.
+        \item ASR errors can change the learner sentence before the correction model sees it.
+        \item Final UI exposes three modes; roleplay, grammar, and listening remain hidden compatibility paths.
+    \end{itemize}
+}
+
+\STANDARD{Future Work}
+{
+    \small
+    \begin{itemize}
+        \item Make correction responses faster by measuring first-run vs. already-loaded model latency and reusing common correction outputs where possible.
+        \item Extend the 30-case correction benchmark with recorded learner audio and ASR transcript checks.
+        \item Add new Roleplay, Grammar, and Listening practice modes after their JSON resources, UI views, and voices are validated.
+        \item The UI is already designed to resize for any screen; the next step is to package and test LocalLingo on a phone or tablet.
+    \end{itemize}
+}

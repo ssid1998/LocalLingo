@@ -1,0 +1,67 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/DeploymentProgram.tex $
+% $Version: 1.0 $
+%
+% Deployment program chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Deployment Program}
+\label{ch:deployment-program}
+
+\section{Readable Runtime Structure}
+
+The deployed runtime is readable because the main control path is short. The startup scripts bring up the backend, the backend initializes SQLite and the selected service objects, and the frontend then drives the tutoring routes through form submissions and TTS fetches. That path can be followed without reverse-engineering a large framework layer.
+
+This readability matters because the deployed program is also the debugging surface. When LocalLingo fails during use, the developer needs to identify quickly whether the problem belongs to startup, ASR, tutoring, TTS, or persistence. The current runtime structure makes that possible.
+
+\section{Structure and Modules}
+
+The deployed program is organized around one application entrypoint with a small number of supporting modules. The main backend file defines the routes and runtime configuration. The schemas define the response contracts. The service modules implement the model-facing behavior. The database module implements the persistent storage behavior. The frontend JavaScript then consumes those contracts and renders the visible learner workflows.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Program modules that shape the deployed LocalLingo runtime.}
+    \label{tab:deployment-program-modules}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}p{0.24\textwidth}X}
+        \toprule
+        Module & Main file & Deployment role \\
+        \midrule
+        Route layer & \PATH{main.py} & Defines startup behavior and all deployed browser/API entrypoints. \\
+        Schema layer & \PATH{schemas.py} & Keeps the mode-specific feedback shapes explicit and stable. \\
+        Tutor service & \PATH{llm\_tutor.py} & Builds prompts, validates structured output, and applies mode-specific response policies. \\
+        ASR service & \PATH{mlx\_asr.py} & Converts spoken learner input into the transcript used by the tutor layer. \\
+        TTS service & \PATH{chatterbox\_tts.py} & Produces the WAV output played back by the browser interface. \\
+        Storage module & \PATH{db.py} & Writes and reads the deployed progress state. \\
+        Frontend client & \PATH{app.js} & Calls the routes and maps their outputs into the conversation, correction, and vocabulary views. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Parameter Handling}
+
+The deployed program exposes only a small set of meaningful runtime parameters. At startup, the tutor model name is read through \texttt{OLLAMA\_MODEL}. Inside the browser flow, the relevant request-time parameters are learner transcript or audio, CEFR level, practice mode, and TTS options such as voice, language, and quality. This is a controlled parameter surface, not a broad configuration console.
+
+That restriction is useful. It keeps the deployed product aligned with the report version of LocalLingo and reduces the chance that runtime changes produce behavior the rest of the documentation no longer describes.
+
+\section{Error Handling}
+
+The deployed program uses pragmatic rather than elaborate error handling. Startup scripts try to avoid stale local processes. The backend returns explicit error payloads for failing TTS calls and missing sessions. The tutor route also keeps the response shape stable through schema-driven handling, which is important because a broken correction payload would otherwise damage both the UI and the stored progress record.
+
+The limitation should still be stated clearly. Error handling is good enough for a local prototype and for repeated demos, but it is not yet a comprehensive operational fault framework.
+
+\section{Message Handling}
+
+Message handling in LocalLingo is closely tied to the mode-specific response contracts. In conversation mode, the frontend speaks the tutor reply. In correction mode, it speaks only \texttt{tutor\_says} while keeping the explanation and repeat prompt as visible support fields. In vocabulary mode, the learner mainly interacts with local content and short spoken confirmations. This message separation is one of the strongest design decisions in the deployed program because it prevents the TTS layer from reading every internal field aloud.
+
+The same principle applies to bilingual helper text. English support fields are present where needed for beginner learners, but they remain UI helpers rather than the main spoken output. That keeps the deployed tutor voice concise and mode-appropriate.
+
+\section{Names}
+
+The deployed program uses explicit names for the core concepts, and this improves maintainability. Practice modes are named \texttt{free\_conversation}, \texttt{pronunciation\_correction}, and \texttt{vocabulary\_practice}. Correction responses use fields such as \texttt{you\_said}, \texttt{correct\_version}, \texttt{explanation}, \texttt{tutor\_says}, \texttt{repeat\_prompt}, and \texttt{mistake\_type}. These names are descriptive enough that the route contract can be understood without additional hidden mapping logic.
+
+This naming discipline matters in deployment because the frontend, backend, and stored session records all depend on the same vocabulary. If those names drift, the user-facing application breaks quickly. The current project keeps that contract reasonably clear.

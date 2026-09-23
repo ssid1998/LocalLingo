@@ -1,0 +1,143 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/Monitoring.tex $
+% $Version: 1.0 $
+%
+% Monitoring chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Monitoring}
+\label{ch:monitoring}
+
+\section{Idea}
+
+Monitoring in LocalLingo means checking whether the local tutoring loop remains usable after repeated runs. The relevant risk is not cloud-service instability or distributed deployment complexity. The relevant risk is that one of the local stages fails silently: Ollama is not ready, ASR returns an empty transcript, the tutor response stops matching the expected JSON contract, TTS fails to return WAV audio, or SQLite no longer stores learner progress correctly.
+
+The monitoring idea is therefore practical and product-specific. LocalLingo must preserve three things over time: a working local runtime stack, a coherent learner-facing response, and inspectable progress records. This makes monitoring part of the tutoring product itself, not only a developer concern.
+
+\section{Plan and Description}
+
+The implemented monitoring approach is lightweight. LocalLingo does not use a dedicated observability platform, external metrics backend, or automated alerting service. Instead, it relies on local health routes, startup checks, persistent SQLite state, and direct smoke tests of the most important endpoints. This is appropriate for the current project scope because the system is designed to run on one machine under controlled local use.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main monitoring signals in the current LocalLingo implementation.}
+    \label{tab:monitoring-signals}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.23\textwidth}p{0.22\textwidth}X}
+        \toprule
+        Signal & Where it appears & Monitoring purpose \\
+        \midrule
+        Runtime health status & \PATH{/health} & Confirms that ASR, LLM, TTS, and SQLite are active from the backend point of view. \\
+        Fixed runtime selection & \PATH{/api/dev/config} & Confirms that the deployed report version exposes only the selected stack. \\
+        Learning statistics & \PATH{/api/stats} & Confirms that SQLite reads succeed and that stored progress remains queryable. \\
+        Session history & \PATH{/api/history} & Confirms that learner turns are still persisted and retrievable. \\
+        Backend log output & terminal output during & Shows ASR, tutor, TTS, and error-stage events during live execution. \\
+        Startup scripts & \PATH{start.sh}, \PATH{stop.sh} & Control repeated startup and shutdown without stale local processes. \\
+        SQLite file growth & \PATH{progress.sqlite3} & Confirms that learner evidence is being accumulated rather than lost between runs. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+These signals are enough to monitor the implemented prototype. They are not enough for a production monitoring story, and the report should stay clear about that boundary.
+
+\section{Getting New Data}
+
+In LocalLingo, new data means two different things. The first is learner-generated data collected during normal use: new transcripts, corrections, tutor responses, repeat attempts, and conversation turns. The second is project-maintained support data such as vocabulary JSON resources, dictionary data, or scripted evaluation cases when the repository is updated manually.
+
+The first category grows automatically through normal operation. Each tutoring turn can add new session evidence to SQLite. The second category does not update automatically. It changes only when the developers revise the repository resources deliberately. This distinction matters because LocalLingo does not learn online from user data in the current version.
+
+\section{Data Updating in the ML Pipeline}
+
+The current LocalLingo stack does not retrain ASR, LLM, or TTS models during operation. Monitoring therefore does not trigger model retraining. Instead, updates in the current project happen in two narrower ways.
+
+First, the SQLite progress database is extended continuously during use. This is a data update in the monitoring sense because the system's stored learner evidence changes over time. Second, curated JSON resources and scripted evaluation files can be revised offline by the project team. Those updates affect the product content and the evaluation basis, but they are still repository maintenance tasks rather than automatic machine-learning updates.
+
+This chapter should therefore avoid generic retraining language. For LocalLingo, monitoring mainly governs runtime health, progress persistence, and controlled resource revision.
+
+\section{Checks}
+
+The monitoring checks in LocalLingo are best understood in three groups: startup checks, runtime checks, and review checks. Table~\ref{tab:monitoring-checks-locallingo} summarizes them.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Implemented monitoring checks in LocalLingo.}
+    \label{tab:monitoring-checks-locallingo}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.20\textwidth}p{0.27\textwidth}X}
+        \toprule
+        Check group & Concrete check & Why it matters \\
+        \midrule
+        Startup & Ollama responds and the selected tutor model is available & The tutor route cannot succeed if the local LLM runtime is missing or not ready. \\
+        Startup & Backend starts without import or route errors & The browser UI and all monitoring routes depend on a healthy FastAPI startup. \\
+        Startup & SQLite initializes on backend startup & History and statistics depend on a valid persistent store. \\
+        Runtime & \PATH{/health} returns healthy ASR, LLM, TTS, and storage status & Confirms that the current process still sees the selected runtime stack. \\
+        Runtime & \PATH{/api/tutor} returns structured feedback & Confirms that the core tutoring contract has not drifted or broken. \\
+        Runtime & \PATH{/api/tts} returns \texttt{audio/wav} & Confirms that spoken tutor output is still available. \\
+        Runtime & \PATH{/api/stats} and \PATH{/api/history} return data & Confirms that learner progress is still readable after writes. \\
+        Review & Stored sessions and repeat attempts remain coherent & Confirms that the progress database still reflects actual learner use. \\
+        Review & JSON learning resources still parse correctly & Confirms that vocabulary and dictionary support data were not broken by manual edits. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Code Functions}
+
+The main monitoring-relevant code functions are concentrated in the backend entrypoint and the SQLite layer. Backend startup calls \PATH{init\_db()} so that the database file and required tables exist before the first learner turn. The tutor route writes a session record on each turn and, depending on mode, also records conversation turns or repeat attempts. The history and statistics routes then expose this stored state for later inspection.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Monitoring-relevant runtime functions in the LocalLingo backend.}
+    \label{tab:monitoring-functions}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.27\textwidth}p{0.25\textwidth}X}
+        \toprule
+        Function or route & Main role & Monitoring value \\
+        \midrule
+        \PATH{startup()} & Initializes SQLite on backend start & Prevents empty runtime state after restart. \\
+        \PATH{health()} & Returns active runtime status & Provides the fastest health check for the local stack. \\
+        \PATH{tutor\_turn()} & Runs tutoring and stores the session & Connects model output quality to persistent learner evidence. \\
+        \PATH{repeat\_attempt()} & Stores learner repeats and correctness & Makes correction follow-up observable instead of transient. \\
+        \PATH{get\_history()} & Returns recent session records & Supports manual review of learner-facing system behavior. \\
+        \PATH{get\_stats()} & Returns aggregate learning statistics & Supports coarse monitoring of system use and persistence. \\
+        \PATH{save\_session()} and related DB helpers & Write session, repeat, and turn records & Provide the durable evidence layer behind monitoring views. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Code Tests}
+
+The current project does not contain a separate automated test suite folder for LocalLingo. The implemented validation style is instead a combination of syntax checks, resource checks, and endpoint smoke tests. This is weaker than a full automated regression suite, but it is the real state of the repository and should be documented as such.
+
+The recorded software checks include Python compilation for backend and script folders, JavaScript syntax checks for the frontend, shell syntax checks for the startup scripts, JSON parsing checks for the learning resources, and smoke checks for the main backend routes. In addition, the correction path was tested with the sentence \texttt{Kannst du mir verstehen?}, which produced the expected correction \texttt{Kannst du mich verstehen?}. That makes the testing story implementation-grounded even though it is not yet a broad automated harness.
+
+\section{Privacy}
+
+Monitoring in LocalLingo is closely tied to privacy because learner turns can contain personal or sensitive language content. The project reduces this risk through local execution and local storage. Audio transcription, tutoring, and speech output are handled on the user's machine after the required models have been installed. Learner progress is written to a local SQLite file rather than to a remote analytics service.
+
+This should still be described carefully. Local storage is not the same thing as absolute privacy. The machine owner can inspect the database, and initial model downloads still happen outside the offline runtime loop. The defensible claim is narrower: the implemented monitoring and progress tracking do not require a cloud-hosted application database or a remote tutoring API during normal local use.
+
+\section{Robustness}
+
+The strongest robustness feature in the current build is deterministic local startup. \PATH{start.sh} tries to ensure that Ollama is running and that the selected model is already present. It then activates the virtual environment and restarts the backend automatically if the process exits. This makes repeated local demo runs less fragile than a single bare command invocation.
+
+The weaker side is still visible. Monitoring is mostly developer-facing, not operator-facing. There is no structured alerting layer, no external metrics history, and no broader regression suite that exercises every route automatically after each change. The project therefore achieves local runtime robustness for a student prototype, not a hardened production deployment.
+
+\section{Process}
+
+The monitoring process for LocalLingo is straightforward. Start the local stack with the repository scripts, confirm the health and config routes, execute at least one real tutoring turn, and then inspect whether the resulting history and statistics entries were stored correctly. When repository resources are changed, the same process should be repeated together with JSON parsing checks and the correction smoke test.
+
+In practical terms, the process is cyclical:
+
+\begin{enumerate}
+    \item start the local runtime and ensure the selected stack comes up cleanly;
+    \item verify the core routes for health, stats, tutor output, and TTS;
+    \item run a real learner turn in the browser interface;
+    \item inspect whether session history and statistics reflect that turn;
+    \item repeat the same checks after any change to runtime code or support data.
+\end{enumerate}
+
+This keeps monitoring aligned with the actual LocalLingo product: one local tutor loop, one local progress store, and one reproducible runtime stack.

@@ -1,0 +1,63 @@
+%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+%
+% !TeX encoding = utf8
+%
+%%%%%%
+
+\documentclass[12pt,a4paper]{scrbook}
+
+% Auswahl der Sprache
+% Die nicht gewuenschte Sprache muss auskommentiert werden:
+%\def\isGerman{1}
+\def\isEnglish{1}
+
+\input{General/Packages}
+\input{General/commands}
+\input{General/tikzdefs}
+\input{General/acronyms}
+\input{General/Hyphenations}%
+
+\emergencystretch=2em
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+\InputLanguage{Chapters/}{TitlePage}
+\newpage
+\hypersetup{pageanchor=true}
+
+\pagenumbering{roman}
+
+\tableofcontents
+\cleardoublepage
+
+\pagenumbering{arabic}
+
+\InputLanguage{Chapters/}{Introduction}
+\InputLanguage{Chapters/}{Installation}
+\InputLanguage{Chapters/}{QuickStart}
+\InputLanguage{Chapters/}{TutorUI}
+\InputLanguage{Chapters/}{Functions}
+\InputLanguage{Chapters/}{HelpAndSupport}
+\InputLanguage{Chapters/}{Troubleshooting}
+\InputLanguage{Chapters/}{Safety}
+\InputLanguage{Chapters/}{Maintenance}
+
+\clearpage
+\begin{tcolorbox}[colback=blue!5!white,colframe=blue!60!black,
+    title={\faEnvelope\hspace{0.5em}Contact for Technical Assistance}, fonttitle=\bfseries]
+    For technical questions or troubleshooting support, contact the project author:
+    \begin{itemize}
+        \item Siddhanth Sharma -- \href{mailto:siddhanth.sharma@stud.hs-emden-leer.de}{siddhanth.sharma@stud.hs-emden-leer.de}
+    \end{itemize}
+\end{tcolorbox}
+
+\cleardoublepage
+
+%\renewcommand{\indexname}{\TRANS{Stichwortverzeichnis}{Index}}
+%\addcontentsline{toc}{chapter}{\TRANS{Stichwortverzeichnis}{Index}}
+%\printindex
+
+\end{document}

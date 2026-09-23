@@ -1,0 +1,164 @@
+% !TeX root = Poster/tikzposter.tex
+\documentclass[25pt,a0paper,portrait]{tikzposter}
+\usepackage[utf8]{inputenc}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tikz}
+
+% Allow compilation from this directory and from the project root.
+\graphicspath{{./images/}{Poster/images/}{../report/General/}{report/General/}}
+
+\makeatletter
+\def\TP@titlegraphictotitledistance{-3.2cm}
+\settitle{
+    \centering
+    \vbox{
+        \@titlegraphic \\ [\TP@titlegraphictotitledistance]
+        \centering
+        \color{titlefgcolor}
+        {\bfseries \Huge \sc \@title \par}
+        \vspace*{0.8em}
+        {\huge \@author \par}
+    }
+}
+\makeatother
+
+\setlength{\columnsep}{1.2cm}
+\renewcommand{\arraystretch}{1.15}
+
+\title{LocalLingo: A Local German Voice Tutor}
+\author{Siddhanth Sharma}
+\titlegraphic{%
+    \raisebox{0.4cm}{\includegraphics[height=4.5cm]{HSEmden}}%
+    \hfill
+    \includegraphics[height=4.7cm]{BIDA}%
+}
+
+\usetheme{Desert}
+\tikzposterlatexaffectionproofon
+
+\begin{document}
+
+\maketitle
+
+\begin{columns}
+
+\column{0.5}
+{
+    \colorlet{blocktitlebgcolor}{titlebgcolor}
+    \block{Problem Description}
+    {
+        LocalLingo is a local AI-assisted German tutor for A1--B1 learners. Learners choose a CEFR level and practice mode, then speak or type short German input.
+
+        The system returns written correction, spoken tutor feedback, and local progress records. It connects speech recognition, structured LLM feedback, text-to-speech, and SQLite into one privacy-aware learning loop.
+
+        The goal is a reproducible local tutor workflow that supports practice, correction, and review without relying on a cloud tutor service. The project focuses on integrating existing local model components into a usable learning product.
+    }
+
+    \block{Learning Modes}
+    {
+        \vspace{-0.1cm}
+        \begin{center}
+            \includegraphics[width=0.98\linewidth]{modes}
+        \end{center}
+        \vspace{0.1cm}
+        \begin{itemize}
+            \item \textbf{Conversation:} short practice exchanges with light tutor guidance.
+            \item \textbf{Correction:} corrected sentence, simple explanation, and repeat prompt.
+            \item \textbf{Vocabulary:} A1, A2, and B1 word practice from local resources.
+        \end{itemize}
+        These modes keep the application focused on beginner-friendly practice rather than open-ended chatbot behavior.
+    }
+
+    \block{Challenges}
+    {
+        The main difficulty was turning separate local AI components into one reliable learner-facing workflow.
+        \vspace{0.15cm}
+        \begin{itemize}
+            \item \textbf{Local execution:} ASR, LLM, TTS, and storage must run as one local workflow.
+            \item \textbf{Structured feedback:} correction output must fit the UI, audio, repeat practice, and history.
+            \item \textbf{Learner level:} explanations must stay useful for A1--B1 learners.
+            \item \textbf{Speech input:} accents, pauses, noise, and mixed-language phrases can affect ASR quality.
+            \item \textbf{System integration:} browser interaction, model calls, audio output, and SQLite records must stay synchronized.
+        \end{itemize}
+    }
+
+    \block{Data \& Scope}
+    {
+        \begin{itemize}
+            \item \textbf{Input:} spoken transcripts or typed German attempts.
+            \item \textbf{Context:} CEFR level, practice mode, and session history.
+            \item \textbf{Resources:} 1239 A1, 1016 A2, and 1388 B1 vocabulary entries.
+            \item \textbf{Progress:} sessions, turns, corrections, repeat attempts, mistake types, and timestamps in SQLite.
+            \item \textbf{Validation:} scripted correction cases and endpoint checks were used to verify the final workflow.
+        \end{itemize}
+        The data scope is intentionally local and prototype-sized: enough to support the tutor loop, without claiming a large learner corpus.
+    }
+}
+
+\column{0.5}
+{   
+    \colorlet{blocktitlebgcolor}{titlebgcolor}
+    \block{System Illustration}
+    {
+        \vspace{-0.1cm}
+        \begin{center}
+            \includegraphics[width=0.99\linewidth,trim=260 180 260 140,clip]{localingo}
+        \end{center} 
+        \vspace{0.1cm}
+    }
+
+    \block{Technical Approach}
+    {
+        \begin{itemize}
+            \item \textbf{ASR:} MLX Whisper transcribes learner speech locally.
+            \item \textbf{LLM tutor:} Ollama with OpenEuroLLM-German generates structured feedback.
+            \item \textbf{TTS:} Chatterbox speaks the German tutor line.
+            \item \textbf{Storage:} SQLite stores sessions, attempts, and progress.
+            \item \textbf{Interface:} FastAPI connects the browser UI and model services.
+        \end{itemize}
+
+        The browser sends learner input to the FastAPI backend, which routes the request through the selected mode and returns fields the UI can display, speak, and store. Separate model roles keep the tutor workflow inspectable, replaceable, and easier to test during development.
+    }
+
+    \block{KDD-Oriented Workflow}
+    {
+        \begin{itemize}
+            \item \textbf{Selection:} learner input, CEFR level, mode, and session context.
+            \item \textbf{Processing:} transcription, validation, prompts, and schema checks.
+            \item \textbf{Transformation:} output becomes correction, explanation, tutor line, and repeat prompt.
+            \item \textbf{Inference:} ASR, LLM, and TTS produce the tutor response.
+            \item \textbf{Evaluation:} smoke tests, endpoint checks, JSON validation, and correction review.
+        \end{itemize}
+        This workflow keeps raw learner input, generated feedback, spoken output, and stored progress connected across the full tutor loop. It also makes each stage easier to inspect when a correction, transcript, or audio response needs review.
+    }
+
+    \block{Results}
+    {
+        LocalLingo was completed as a working local German voice tutor prototype. It connects speech input, AI tutoring, spoken feedback, and progress tracking in one browser workflow.
+
+        Learners can practice conversation, receive sentence corrections, and work with CEFR vocabulary while interaction data stays local. The final prototype demonstrates that separate open model components can be combined into a practical learning tool with inspectable outputs, spoken responses, and stored review history. The same stack is documented across the report, manual, poster, and presentation.
+    }
+
+
+}
+
+\end{columns}
+    \colorlet{blocktitlebgcolor}{titlebgcolor}
+    \block{Conclusion \& Future Work}
+    {
+        LocalLingo shows that a German tutoring loop can be built from local model components and standard web software. The project reached an integrated prototype, while broader learner testing and deployment hardening remain future work.
+
+        \begin{itemize}
+            \item Broaden A1--B1 evaluation with real learner inputs.
+            \item Measure latency across modes and hardware conditions.
+            \item Package and test the responsive UI on phone, tablet, and handheld devices.
+            \item Improve progress views, weak-word review, and startup diagnostics.
+        \end{itemize}
+        These next steps would move the prototype from a working local demonstration toward a more robust learning assistant.
+    }
+\end{document}

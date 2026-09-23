@@ -1,0 +1,119 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/KDDDataMining.tex $
+% $Version: 1.0 $
+%
+% KDD data mining chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{KDD Data Mining}
+\label{ch:kdd-data-mining}
+
+\section{Application to LocalLingo}
+
+In this project, data mining means running the local inference stack on the processed learner turn. The data-mining stage is not model training. It is the applied extraction of useful tutoring knowledge from the transformed input:
+
+\begin{itemize}
+    \item ASR extracts a transcript from learner audio;
+    \item the LLM extracts a correction or reply structure from the learning context;
+    \item TTS turns the selected tutor line into speech;
+    \item SQLite stores the resulting learning evidence.
+\end{itemize}
+
+This is why the KDD framing remains appropriate even without training a new model: the project mines actionable tutoring information from each local interaction.
+
+\section{Hyperparameters}
+
+The relevant parameters in this chapter are runtime controls, not training hyperparameters:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main data-mining runtime parameters in LocalLingo.}
+    \label{tab:kdd-mining-runtime-params}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.10\textwidth}p{0.40\textwidth}X}
+        \toprule
+        Component & Parameter & Role \\
+        \midrule
+        ASR & \PYTHON{ASR\_MODEL\_PATH} & Selects the active Whisper checkpoint. \\
+        ASR & \PYTHON{language="de"} in correction mode & Reduces short-utterance language ambiguity. \\
+        LLM & \PYTHON{temperature=0.35} & Keeps tutor output relatively controlled. \\
+        LLM & \PYTHON{top\_p=0.88} & Limits response randomness. \\
+        LLM & \PYTHON{repeat\_penalty=1.15} & Helps reduce repetitive output. \\
+        LLM & \PYTHON{num\_predict=512} & Caps response length. \\
+        TTS & \texttt{voice=chatterbox-de} and quality flag & Keeps spoken output stable for the frontend. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Input}
+
+The data-mining input is the already transformed learner turn. Depending on mode, this can include:
+
+\begin{itemize}
+    \item microphone audio or typed text;
+    \item transcript text;
+    \item CEFR level;
+    \item practice mode;
+    \item conversation memory;
+    \item vocabulary or dictionary support context.
+\end{itemize}
+
+The key point is that the mining stage does not start from raw repository files. It starts from the operational learning context prepared by the previous KDD stages.
+
+\section{Training}
+
+LocalLingo does not train the ASR, LLM, or TTS models. It uses published checkpoints and local runtime wrappers. Therefore, the meaningful engineering work in this chapter is not gradient-based optimization. It is:
+
+\begin{itemize}
+    \item selecting the model stack;
+    \item constraining prompts and response schemas;
+    \item validating the JSON contract;
+    \item comparing candidate models using the project’s scripted evaluation set;
+    \item keeping the final runtime configuration reproducible.
+\end{itemize}
+
+This distinction should be explicit in the report. The project applies machine learning; it does not retrain foundational models.
+
+\section{Interpretation}
+
+Interpretation happens immediately after inference. The generated output is only useful if it can be mapped to learner-facing meaning. In correction mode, that means separating:
+
+\begin{itemize}
+    \item what the learner said;
+    \item the corrected sentence;
+    \item the explanation;
+    \item the spoken tutor line;
+    \item the repeat prompt;
+    \item the mistake type.
+\end{itemize}
+
+In conversation mode, interpretation is lighter: the tutor reply, optional follow-up, and optional light correction are enough. In vocabulary mode, the visible trainer is mostly local-data-driven and only uses a minimal acknowledgement path if the backend tutor route is involved.
+
+\section{Output}
+
+The output of the LocalLingo data-mining stage is multi-part:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Outputs produced by the KDD data-mining stage in LocalLingo.}
+    \label{tab:kdd-mining-outputs}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.25\textwidth}X}
+        \toprule
+        Output & Meaning in the product \\
+        \midrule
+        Transcript & The inspectable text form of the learner utterance. \\
+        Structured tutor feedback & The mode-specific JSON package returned by the tutor backend. \\
+        Spoken tutor audio & Local WAV output produced by the TTS service. \\
+        Session row & Persistent progress evidence stored in SQLite. \\
+        Repeat-attempt row & Practice evidence when the learner retries a corrected sentence. \\
+        Conversation turn row & Stored dialogue state for conversation-mode history. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+These outputs complete the KDD chain in LocalLingo. The system starts with selected learner and curriculum data, transforms that data through a local inference stack, and produces structured tutoring knowledge that can be shown, spoken, stored, and evaluated.

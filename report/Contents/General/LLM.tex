@@ -1,0 +1,217 @@
+\chapter{LLM Model: OpenEuroLLM-German via Ollama}
+\label{sec:model-llm}
+
+\section{Model Name and Role}
+\label{subsec:llm-role}
+
+The central tutor model in LocalLingo is \texttt{jobautomation/\allowbreak OpenEuroLLM-German}, served locally through Ollama. Its task type inside the application is not generic chatting. It receives a transcript, CEFR level, and practice mode, then returns structured tutoring feedback that the frontend, TTS layer, and SQLite storage all depend on. In the current runtime, \PATH{Code/backend/app/main.py} fixes the LLM backend to \texttt{ollama\_openeurollm}, while \PATH{Code/backend/app/services/llm\_tutor.py} fixes the default model name to \texttt{jobautomation/OpenEuroLLM-German}.
+
+This is the layer that makes the product behave like a tutor rather than a speech transcriber plus audio player. The model must decide whether a learner sentence is already acceptable, produce a minimum-change correction when needed, generate a short explanation, and keep a separate spoken tutor line that can be synthesized by the TTS layer. Those are application-level tutoring decisions, not just raw next-token generation.
+
+\section{Model Lineage and Source}
+\label{subsec:llm-lineage}
+
+OpenEuroLLM-German is presented on its Ollama page as a fine-tuned Gemma 3 variant for German, published in the JobAutomation collection~\cite{OpenEuroLLMGerman:2026}. The page states that it was fine-tuned on German text from literature, news, academic papers, and conversational data~\cite{OpenEuroLLMGerman:2026}. It also describes the model as optimized for fluent German responses, German grammar, German cultural context, and German vocabulary that avoids unnecessary loan words~\cite{OpenEuroLLMGerman:2026}. Google DeepMind's Gemma 3 material provides the base-family background: Gemma 3 is an open model family with multilingual capability and long-context support at the family level~\cite{GemmaTeam:2025,GoogleDeepMindGemma3Page:2026}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{DomainKnowledge/GemmaBannerFixed.png}
+    \caption{Gemma 3 release visual used here to indicate the base model family behind OpenEuroLLM-German. LocalLingo uses only the text-tutor part of this broader model lineage~\cite{GoogleDeepMindGemma3Page:2026}.}
+    \label{fig:llm-gemma-banner}
+\end{figure}
+
+Ollama is not the model itself. It is the local model manager and HTTP-serving runtime that downloads, stores, and serves OpenEuroLLM-German through its local chat endpoint~\cite{Ollama:2026,OllamaGitHub:2026}. The report therefore needs three separate layers:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Base-family, fine-tune, runtime, and application layers for the LocalLingo tutor model.}
+    \label{tab:llm-stack-layers}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.20\textwidth}p{0.26\textwidth}X}
+        \toprule
+        Layer & Artifact & Role in LocalLingo \\
+        \midrule
+        Base family & Gemma 3 & Supplies the underlying open model family and multilingual model background~\cite{GemmaTeam:2025,GoogleDeepMindGemma3Page:2026}. \\
+        German specialization & \texttt{jobautomation/OpenEuroLLM-German} & Fine-tuned Gemma 3 variant for German responses, grammar, and vocabulary; this is the actual tutor model selected in the frozen LocalLingo runtime~\cite{OpenEuroLLMGerman:2026}. \\
+        Local runtime & Ollama & Pulls the model, stores the weights locally, and serves the model through \PATH{/api/chat}~\cite{Ollama:2026,OllamaGitHub:2026}. \\
+        Application wrapper & \texttt{llm\_tutor.py} & Adds CEFR-sensitive prompts, JSON validation, retry behavior, and output shaping for the tutor workflow. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{OpenEuroLLM-German details stated on the Ollama model page.}
+    \label{tab:llm-ollama-page-details}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}X}
+        \toprule
+        Item & Page detail \\
+        \midrule
+        Base model & Gemma 3~\cite{OpenEuroLLMGerman:2026}. \\
+        Training summary & Fine-tuned on German text from literature, news, academic papers, and conversational data~\cite{OpenEuroLLMGerman:2026}. \\
+        Size & The page lists \texttt{OpenEuroLLM-German:latest} at 8.1GB in the model table~\cite{OpenEuroLLMGerman:2026}. \\
+        Input modes & The model table marks the model as text and image capable~\cite{OpenEuroLLMGerman:2026}. \\
+        Context length & The page is internally inconsistent: the model table states 128K context, while the detailed ``Model Details'' section states 8K tokens~\cite{OpenEuroLLMGerman:2026}. \\
+        License & Apache 2.0~\cite{OpenEuroLLMGerman:2026}. \\
+        Recommended RAM & 8GB minimum~\cite{OpenEuroLLMGerman:2026}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Why This Model Fits LocalLingo}
+\label{subsec:llm-fit}
+
+LocalLingo needs a German-capable tutor model that can preserve learner meaning, produce short structured corrections, and remain usable on local hardware. That combination is more specific than generic chatbot quality. The tutor must be good enough in German to correct beginner utterances, but also predictable enough to separate \texttt{correct\_version}, \texttt{explanation}, \texttt{tutor\_says}, and \texttt{repeat\_prompt} into distinct fields.
+
+The project evidence supports this choice. The internal 30-case comparison shows that OpenEuroLLM-German produced valid JSON in all 30 cases, preserved meaning in all 30 cases, and achieved the strongest correction count among the tested local candidates. The chapter should therefore present the model choice as a quality-and-control tradeoff: the selected model is not the fastest option, but it best satisfied the product's need for German correction plus structured output.
+
+\section{Integration in the Repository}
+\label{subsec:llm-integration}
+
+The current tutor orchestration lives in \PATH{Code/backend/app/services/llm\_tutor.py}. The class name \texttt{LlamaCppTutorService} is historical, but the active path uses \texttt{use\_ollama=True}, \texttt{ollama\_model="jobautomation/OpenEuroLLM-German"}, and a local Ollama chat URL. The actual runtime behavior is therefore an Ollama-served German tutor model wrapped by LocalLingo application logic.
+
+That wrapper is essential enough to deserve its own figure:
+
+\begin{figure}[htbp]
+    \centering
+    \input{tikz/DomainKnowledgeMachineLearning/TutorControl.tikz}
+    \caption{LocalLingo does not expose the tutor model raw. It wraps OpenEuroLLM-German with CEFR-aware prompting, JSON validation, a strict retry path, and Pydantic response shaping before the frontend sees the result.}
+    \label{fig:llm-local-control-stack}
+\end{figure}
+
+The integration logic has several concrete layers:
+
+\begin{itemize}
+    \item \PATH{main.py} accepts \texttt{transcript}, \texttt{cefr\_level}, and \texttt{practice\_mode} through \PATH{POST /api/tutor};
+    \item \PATH{llm\_tutor.py} builds mode-specific system and user prompts;
+    \item the service posts the prompt to Ollama with runtime controls such as \texttt{temperature}, \texttt{top\_p}, and \texttt{num\_predict};
+    \item the service checks whether the required JSON fields exist;
+    \item if not, it retries once with a stricter JSON-only instruction;
+    \item the parsed result is normalized into a Pydantic response contract defined in \PATH{schemas.py}.
+\end{itemize}
+
+\section{Installation and Usage}
+\label{subsec:llm-installation}
+
+The most useful direct setup path for this model is the official Ollama workflow:
+
+On Linux or macOS, the official install and first-run flow is:
+
+\begin{Python}[caption={Installing Ollama and pulling OpenEuroLLM-German on Linux or macOS}, label={lst:llm-ollama-setup-unix}]
+## Install the Ollama runtime.
+curl -fsSL https://ollama.com/install.sh | sh
+## Download the German OpenEuroLLM model locally.
+ollama pull jobautomation/OpenEuroLLM-German
+\end{Python}
+
+On Windows PowerShell, the corresponding setup starts with:
+
+\begin{Python}[caption={Installing Ollama and pulling OpenEuroLLM-German on Windows PowerShell}, label={lst:llm-ollama-setup-windows}]
+## Install the Ollama runtime from PowerShell.
+irm https://ollama.com/install.ps1 | iex
+## Download the German OpenEuroLLM model locally.
+ollama pull jobautomation/OpenEuroLLM-German
+\end{Python}
+
+Once the model is available, the application treats Ollama as a local dependency rather than as a cloud API. This is one of the strongest privacy and reproducibility properties of the project: after model download, normal tutoring turns can run fully local.
+
+\section{Inputs, Outputs, and Runtime Parameters}
+\label{subsec:llm-input-output}
+
+The LocalLingo tutor does not receive plain text alone. Its effective input bundle is:
+
+\begin{enumerate}
+    \item the learner transcript;
+    \item the CEFR level;
+    \item the selected practice mode;
+    \item the mode-specific tutoring policy embedded in the prompt;
+    \item the required JSON field contract.
+\end{enumerate}
+
+The important runtime parameters are defined directly in \PATH{llm\_tutor.py}:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Current tutor-model controls in LocalLingo.}
+    \label{tab:llm-runtime-controls}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.24\textwidth}X}
+        \toprule
+        Control & Current value & Effect in LocalLingo \\
+        \midrule
+        Context size & \texttt{n\_ctx=2048} & Keeps prompts and short rolling history within a bounded local window. \\
+        Sampling temperature & \texttt{0.35} & Reduces stylistic drift and helps maintain short structured outputs. \\
+        Top-p & \texttt{0.88} & Keeps some flexibility while limiting very unlikely continuations. \\
+        Repeat penalty & \texttt{1.15} & Helps reduce repeated phrasing in corrections and tutor lines. \\
+        Max generated tokens & \texttt{512} & Prevents overlong tutor responses and keeps latency bounded. \\
+        Retry temperature & \texttt{0.1} for strict JSON retry & Makes malformed first responses more likely to converge to a valid schema on retry. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The output contract is equally important. In correction mode, the frontend does not want a paragraph. It wants separate fields such as \texttt{you\_said}, \texttt{correct\_version}, \texttt{explanation}, \texttt{tutor\_says}, \texttt{repeat\_prompt}, and \texttt{mistake\_type}. That structure is why LocalLingo can speak one short line through TTS while keeping longer explanations on screen.
+
+\section{Evaluated Use in LocalLingo}
+\label{subsec:llm-evaluated-use}
+
+The strongest LocalLingo evidence for this model is still repository-based evaluation, not a classroom study. The internal comparison notes compare OpenEuroLLM-German with other local candidates across A1--B1 correction cases. The final testing notes also record an end-to-end smoke test where \texttt{Kannst du mir verstehen?} is corrected to \texttt{Kannst du mich verstehen?} and returned in the structured tutor format. Those checks support the final model choice, but they do not prove general pedagogical validity for all learners or all error types.
+
+This distinction should remain explicit in the report. The model is validated as the current best-performing local prototype choice in this repository, not as a universally reliable German teaching system.
+
+\section{Training Data and Model Background}
+\label{subsec:llm-training-background}
+
+LocalLingo does not train the tutor model. It uses the published OpenEuroLLM-German checkpoint. The public fine-tuning detail on the Ollama page is short but useful: the model is described as fine-tuned on German text from literature, news, academic papers, and conversational data~\cite{OpenEuroLLMGerman:2026}. The same page does not publish dataset names, token counts, training steps, or fine-tuning hyperparameters, so the report should not invent them.
+
+For the report, the model background is therefore:
+
+\begin{itemize}
+    \item base-model capability from the Gemma 3 family~\cite{GemmaTeam:2025,GoogleDeepMindGemma3Page:2026};
+    \item German-domain fine-tuning from the published OpenEuroLLM-German checkpoint~\cite{OpenEuroLLMGerman:2026};
+    \item LocalLingo prompt and schema control in \PATH{llm\_tutor.py}~\cite{Ouyang:2022,Sahoo:2025}.
+\end{itemize}
+
+The page also publishes the default system prompt. It instructs the model to answer in correct, natural German, act as a helpful and friendly assistant, and prefer authentic German vocabulary over foreign words~\cite{OpenEuroLLMGerman:2026}. That matches the product goal more closely than a general multilingual chat default.
+
+\section{Performance and Limitations}
+\label{subsec:llm-limitations}
+
+The main limitation is reliability under tutoring constraints. Even when a local model is fluent in German, it can still:
+
+\begin{itemize}
+    \item overcorrect a sentence that should only be minimally changed;
+    \item change meaning while improving grammar;
+    \item produce malformed JSON;
+    \item generate a spoken tutor line that is too long for natural TTS playback.
+\end{itemize}
+
+LocalLingo mitigates these issues with CEFR-sensitive prompts, mode-specific policies, required field checks, and one strict retry pass. These are sensible engineering controls, but they are not guarantees of correctness. The second limitation is latency. The chosen model performed well enough in German correction to justify selection, but the project notes clearly document that it is not the lowest-latency option. This matters in a voice tutor because turn-taking delay directly affects perceived conversational quality.
+
+\section{Example Code or Output}
+\label{subsec:llm-example}
+
+The simplest direct usage path is interactive:
+
+\begin{Python}[caption={Minimal direct usage of OpenEuroLLM-German through Ollama}, label={lst:llm-openeurollm-run}]
+## Start an interactive local chat session with the model.
+ollama run jobautomation/OpenEuroLLM-German
+\end{Python}
+
+At that point, the model prompt appears in the terminal and returns its first response directly in the Ollama session. For scripted use, the next step is the local chat endpoint exposed by Ollama, but the setup and run commands above are the clearest quickstart examples from the official model path.
+
+That is enough to get raw model output, but it is not enough for the LocalLingo product. The project does not use the model directly for four reasons:
+
+\begin{enumerate}
+    \item the tutor must obey CEFR-sensitive language-mixing rules;
+    \item the frontend needs structured fields, not free prose;
+    \item malformed output must be retried automatically once;
+    \item the final response must be normalized into a stable Pydantic contract for storage, TTS, and rendering.
+\end{enumerate}
+
+The LocalLingo request shape is therefore richer than a plain model prompt because it adds the learner transcript, the CEFR level, the practice mode, and the JSON response contract before the model output reaches the frontend.
+
+\section{Further Reading}
+\label{subsec:llm-reading}
+
+For this chapter, the official reading path should start with the selected model page and the base-family material: the OpenEuroLLM-German Ollama page, the Ollama runtime documentation, and Gemma 3 technical/background material~\cite{OpenEuroLLMGerman:2026,Ollama:2026,OllamaGitHub:2026,GemmaTeam:2025,GoogleDeepMindGemma3Page:2026}. Broader reading on instruction following, prompt engineering, and LLM evaluation is useful for understanding why the LocalLingo wrapper adds CEFR rules, schema contracts, and retry logic~\cite{Ouyang:2022,Liang:2023,Sahoo:2025,Xu:2024}.

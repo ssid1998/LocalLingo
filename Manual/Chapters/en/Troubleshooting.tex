@@ -1,0 +1,88 @@
+\chapter{Troubleshooting}
+\label{ch:troubleshooting}
+
+This chapter is organized by visible symptoms. Start with the row that best matches the problem.
+
+\section{Common Problems}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|L{0.27\textwidth}|X|}
+\hline
+\textbf{Problem} & \textbf{What to do} \\
+\hline
+The browser page does not open & Make sure \FILE{./start.sh} is still running. Open exactly \FILE{http://localhost:8000}. If it still fails, run \FILE{./stop.sh} and start again. \\
+\hline
+The page opens but nothing responds & Refresh the browser page. If the problem continues, stop and restart LocalLingo. \\
+\hline
+Microphone input does not work & Allow microphone access in the browser. Check the macOS microphone privacy setting. Try typed input to confirm the tutor itself works. \\
+\hline
+The tutor is slow the first time & Wait a little longer during the first request after startup. First use can take longer than later practice turns. \\
+\hline
+No spoken audio plays & Check system volume, browser audio permission, and headphones/speakers. Continue with text feedback if audio is unavailable. \\
+\hline
+The correction looks wrong & Try a shorter sentence. Avoid mixing English and German unless that is the learning goal. Treat the feedback as practice support, not an official answer key. \\
+\hline
+Vocabulary answers feel unclear & Read the example sentence and try another item. Beginner words can have several possible English meanings depending on context. \\
+\hline
+The terminal repeats errors & Stop LocalLingo with \FILE{./stop.sh}. Start again and copy the first clear error message for support. \\
+\hline
+\end{tabularx}
+\caption{Common LocalLingo problems and user-level fixes.}
+\end{table}
+
+\section{Simple Restart}
+
+Many local issues can be cleared with a clean restart:
+
+\begin{lstlisting}[language=bash]
+./stop.sh
+./start.sh
+\end{lstlisting}
+
+Then open \FILE{http://localhost:8000} again.
+
+\section{Microphone Checklist}
+
+\begin{itemize}
+    \item Use a quiet room when possible.
+    \item Speak one sentence at a time.
+    \item Keep the microphone close enough, but do not shout.
+    \item Wait until the browser has permission to use the microphone.
+    \item If speech input fails, type the sentence manually.
+\end{itemize}
+
+\section{Good and Bad Inputs}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|L{0.30\textwidth}|X|}
+\hline
+\textbf{Better input} & \textbf{Avoid} \\
+\hline
+\textit{Ich moechte einen Kaffee bestellen.} & A long paragraph with several topics. \\
+\hline
+\textit{Gestern habe ich Deutsch gelernt.} & Private names, addresses, passwords, or documents. \\
+\hline
+\textit{Kannst du diesen Satz korrigieren?} & Asking for official exam grading. \\
+\hline
+\end{tabularx}
+\caption{Input habits that make LocalLingo easier to use.}
+\end{table}
+
+\begin{tcolorbox}[colback=red!5!white, colframe=red!75!black, title=Quick Diagnostic Checklist]
+Before contacting support, check:
+\begin{itemize}
+    \item Did you start from the \FILE{06-LocalLLMAgent} folder?
+    \item Does \FILE{http://localhost:8000} open?
+    \item Does typed input work?
+    \item Did the browser ask for microphone permission?
+    \item Are speakers or headphones working?
+\end{itemize}
+\end{tcolorbox}

@@ -1,0 +1,65 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/PackageList.tex $
+% $Version: 1.0 $
+%
+% Package and tool list appendix for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{List of Packages and Tools}
+\label{ch:package-list}
+
+\section{Python Packages}
+
+Table~\ref{tab:package-list-python} lists the Python packages recorded explicitly in the current repository. The table stays close to actual usage instead of trying to enumerate every transitive dependency downloaded through \texttt{pip}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Direct Python packages used in the current LocalLingo repository.}
+    \label{tab:package-list-python}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.30\textwidth}p{0.18\textwidth}X}
+        \toprule
+        Package & Area & Role in LocalLingo \\
+        \midrule
+        \texttt{fastapi} & backend & Defines the web application and API routes. \\
+        \texttt{uvicorn[standard]} & backend & Runs the ASGI server used by the application. \\
+        \texttt{python-multipart} & backend & Supports multipart form and file uploads for request handling. \\
+        \texttt{pydantic} & schemas & Validates request and response contracts. \\
+        \texttt{mlx-whisper} & ASR & Provides the current speech-to-text path. \\
+        \texttt{llama-cpp-python} & model support & Remains installed as part of the tutor-service stack even though the final runtime calls Ollama. \\
+        \texttt{neutts} & TTS support & Present in the dependency file as part of the speech-runtime environment. \\
+        \texttt{soundfile} & audio I/O & Supports WAV handling in the speech path. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{External Tools and Runtimes}
+
+Not every important tool is a Python package. The current system also depends on external runtimes and general development tools.
+
+\begin{table}[htbp]
+    \centering
+    \caption{External tools that complement the Python package set.}
+    \label{tab:package-list-tools}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}p{0.18\textwidth}X}
+        \toprule
+        Tool & Category & Role in LocalLingo \\
+        \midrule
+        Ollama & local LLM runtime & Serves \texttt{jobautomation/OpenEuroLLM-German} locally for tutor generation. \\
+        SQLite & local database & Stores learner sessions, repeat attempts, and conversation turns. \\
+        Git and GitHub & version control & Track the repository and deliverable history. \\
+        Shell scripts & local automation & Start, restart, and stop the LocalLingo runtime. \\
+        \LaTeX{} toolchain & documentation & Builds the report, poster, manual, and presentations. \\
+        Browser & user runtime & Runs the learner-facing application interface. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Documentation Scope}
+
+This appendix documents the packages and tools that are visible in the repository and necessary for the current product path. It does not try to catalogue every abandoned experiment or every implicit system library. That narrower scope is deliberate because it keeps the appendix aligned with the actual deployed stack described elsewhere in the report.

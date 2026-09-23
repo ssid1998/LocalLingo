@@ -1,0 +1,87 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/KDDDataProcessing.tex $
+% $Version: 1.0 $
+%
+% KDD data processing chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{KDD Data Processing}
+\label{ch:kdd-data-processing}
+
+\section{Processing Scope}
+
+LocalLingo does not begin with one fixed training database. In the KDD sense, processing happens on the current learner turn plus the small set of local resources needed for that turn.
+
+\begin{itemize}
+    \item spoken or typed learner input from the frontend;
+    \item CEFR level and practice mode metadata;
+    \item local vocabulary and dictionary resources when the mode needs them;
+    \item SQLite only when the result is stored after inference.
+\end{itemize}
+
+The main processing goal is to normalize these inputs before prompt construction and model inference. SQLite is part of the later persistence path, not the main source of data for the current tutoring turn.
+
+\section{Properties}
+
+The processing stage standardizes the learner turn before it reaches the tutor service:
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main processing properties in the LocalLingo pipeline.}
+    \label{tab:kdd-processing-properties}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.26\textwidth}X}
+        \toprule
+        Processing property & How it appears in LocalLingo \\
+        \midrule
+        Input normalization & Spoken input becomes a transcript; typed input is wrapped into the same downstream contract. \\
+        Mode validation & \PATH{/api/tutor} receives an explicit practice mode and CEFR level. \\
+        Resource loading & Vocabulary or dictionary JSON is loaded only when the active mode needs it. \\
+        Stable response shaping & Model output is parsed into Pydantic response types before frontend rendering. \\
+        Persistent storage shaping & Tutor feedback is projected into stable SQLite columns after validation. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Outliers}
+
+In this project, outliers are mainly interaction outliers rather than numeric anomalies:
+
+\begin{itemize}
+    \item empty audio uploads;
+    \item extremely short or incomplete learner utterances;
+    \item ASR results that do not reflect the intended German phrase;
+    \item LLM outputs missing required JSON fields;
+    \item unusually long or repetitive tutor lines that are poor for TTS playback.
+\end{itemize}
+
+The processing layer handles these cases by keeping the contracts explicit. Empty or weak input can still be surfaced as an inspectable transcript state, while malformed LLM output triggers the stricter JSON retry path instead of passing unpredictable text directly to the UI.
+
+\section{Anomalies}
+
+The main anomalies observed during processing are:
+
+\begin{itemize}
+    \item mode/schema confusion if prompts are parsed against the wrong expected field set;
+    \item browser preview text and backend ASR text disagreeing for the same spoken turn;
+    \item vocabulary content being structurally valid but pedagogically uneven across themes or levels.
+\end{itemize}
+
+These anomalies are relevant because they occur before the visible tutor answer is finalized. In KDD terms, they belong to processing because they concern validation, normalization, and compatibility between intermediate representations.
+
+\section{Augmentation}
+
+LocalLingo does not use data augmentation in the conventional machine-learning sense. It does not synthesize new learner data to train a model. The closest equivalents are lightweight application-level enrichments:
+
+\begin{itemize}
+    \item adding CEFR level and practice mode metadata to the learner transcript;
+    \item adding dictionary support to vocabulary words and click-to-translate tokens;
+    \item enriching stored sessions with mistake type, explanation, and tutor-response fields;
+    \item preserving both German and English helper fields in correction mode for UI flexibility.
+\end{itemize}
+
+This is better described as \emph{metadata enrichment} than as augmentation. The goal is not to expand a training corpus. The goal is to make each learner turn more useful for tutoring, rendering, and later evaluation.

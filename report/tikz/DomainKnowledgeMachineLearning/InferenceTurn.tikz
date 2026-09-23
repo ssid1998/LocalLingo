@@ -1,0 +1,33 @@
+\tikzstyle{mainblock} = [rectangle, rounded corners=2pt, minimum width=2.75cm, minimum height=1.05cm, text width=2.45cm, text centered, align=center, draw=blue!60!black, fill=blue!14]
+\tikzstyle{modelblock} = [mainblock, fill=yellow!20]
+\tikzstyle{mineblock} = [mainblock, fill=green!20]
+\tikzstyle{dbblock} = [mainblock, fill=red!16]
+\tikzstyle{uiblock} = [mainblock, fill=cyan!14]
+\tikzstyle{flow} = [->, >=stealth, draw=blue!60!black, line width=0.6pt]
+\tikzstyle{storeflow} = [->, >=stealth, draw=red!70!black, dashed, line width=0.6pt]
+\tikzstyle{flowlabel} = [font=\scriptsize, text=black!70, fill=white, inner sep=1pt]
+
+\begin{tikzpicture}[scale=0.82, every node/.style={transform shape}]
+    \node (learner) [mainblock] at (-2,0) {Learner input\\audio or text};
+    \node (asr) [modelblock] at (3.5,0) {ASR\\Whisper via MLX};
+    \node (prompt) [mineblock] at (7.75,0) {Prompt\\transcript, CEFR, mode};
+    \node (llm) [modelblock] at (14,0) {LLM tutor\\OpenEuroLLM-German};
+    \node (contract) [mineblock] at (7.75,-2.5) {Structured JSON\\correction fields};
+
+    \node (db) [dbblock] at (-2,-2.5) {SQLite\\sessions, attempts};
+    \node (ui) [uiblock] at (7.75,-5) {Browser UI\\card, subtitles};
+    \node (tts) [modelblock] at (14,-5) {TTS\\Chatterbox WAV};
+    \coordinate (llmturn) at (14,-2.5);
+    \coordinate (storebend) at (-2,-5);
+
+    \draw [flow] (learner.east) -- node[flowlabel, above] {\texttt{/api/transcribe}} (asr.west);
+    \draw [flow] (asr.east) -- node[flowlabel, above] {transcript} (prompt.west);
+    \draw [flow] (prompt.east) -- node[flowlabel, above] {\texttt{/api/tutor}} (llm.west);
+    \draw [flow] (llm.south) -- (llmturn) -- node[flowlabel, above] {structured feedback} (contract.east);
+
+    \draw [flow] (contract.south) -- node[flowlabel, right] {visible feedback} (ui.north);
+    \draw [flow] (ui.east) -- node[flowlabel, above] {\texttt{/api/tts}: \texttt{tutor\_says}} (tts.west);
+
+    \draw [storeflow] (contract.west) -- node[flowlabel, above] {fields saved} (db.east);
+    \draw [storeflow] (ui.west) -- (storebend) -- node[flowlabel, left] {history/stats} (db.south);
+\end{tikzpicture}

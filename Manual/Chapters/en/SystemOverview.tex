@@ -1,0 +1,78 @@
+\chapter{System Overview}
+\label{ch:system-overview}
+
+LocalLingo is split into a static browser frontend and a Python FastAPI backend. The frontend is served from \FILE{Code/frontend/}. The backend lives in \FILE{Code/backend/app/} and coordinates the model services, persistence layer, and HTTP API.
+
+\section{Runtime Flow}
+
+\begin{enumerate}
+    \item The learner opens \FILE{http://localhost:8000} in a browser.
+    \item The frontend records or accepts learner input and sends it to the backend.
+    \item The backend transcribes audio through MLX Whisper when audio input is used.
+    \item The tutor service sends a structured prompt to Ollama with the configured German tutor model.
+    \item The LLM response is parsed into mode-specific fields for the UI.
+    \item Chatterbox generates a local WAV response for the tutor's spoken line.
+    \item SQLite stores session, correction, repeat, and conversation history under \FILE{Code/data/progress.sqlite3}.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.95\textwidth}{!}{%
+    \begin{tikzpicture}[node distance=1.15cm, >=latex, every node/.style={font=\small}]
+        \tikzstyle{stepbox}=[rectangle, rounded corners, draw=blue!60!black, fill=blue!8, align=center, text width=6.2cm, minimum height=0.85cm]
+        \node[stepbox] (browser) {1. Browser UI\\\FILE{http://localhost:8000}};
+        \node[stepbox, below=of browser] (backend) {2. FastAPI backend routes learner input};
+        \node[stepbox, below left=1.25cm and 0.9cm of backend] (asr) {3a. MLX Whisper\\speech to text};
+        \node[stepbox, below=1.25cm of backend] (llm) {3b. Ollama + OpenEuroLLM-German\\structured tutor feedback};
+        \node[stepbox, below right=1.25cm and 0.9cm of backend] (tts) {3c. Chatterbox\\spoken WAV response};
+        \node[stepbox, below=2.2cm of llm] (sqlite) {4. SQLite stores sessions, corrections, repeats, and progress};
+
+        \draw[->, thick] (browser) -- (backend);
+        \draw[->, thick] (backend) -- (asr);
+        \draw[->, thick] (backend) -- (llm);
+        \draw[->, thick] (backend) -- (tts);
+        \draw[->, thick] (asr) -- (llm);
+        \draw[->, thick] (llm) -- (sqlite);
+        \draw[->, thick] (tts) -- (sqlite);
+    \end{tikzpicture}%
+    }
+    \caption{Normal LocalLingo runtime flow from browser input to local model services and SQLite storage.}
+    \label{fig:locallingo-runtime-flow}
+\end{figure}
+
+\section{Main Components}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|L{0.22\textwidth}|L{0.25\textwidth}|X|}
+\hline
+\textbf{Layer} & \textbf{Implementation} & \textbf{Role} \\
+\hline
+Frontend & \FILE{Code/frontend/} & Browser interface for mode selection, learner input, feedback display, subtitles, audio playback, and vocabulary interaction. \\
+\hline
+Backend API & FastAPI/Uvicorn & Serves the frontend and exposes the health, transcription, tutor, TTS, statistics, and vocabulary endpoints. \\
+\hline
+ASR & \texttt{mlx-whisper} & Converts learner audio to text using the MLX Community Whisper large-v3-turbo model. \\
+\hline
+LLM tutor & Ollama & Runs OpenEuroLLM-German for conversation and structured correction feedback. \\
+\hline
+TTS & Chatterbox & Generates the spoken tutor response as local WAV audio with the public voice label \texttt{chatterbox-de}. \\
+\hline
+Storage & SQLite & Persists local session and progress data in \FILE{Code/data/progress.sqlite3}. \\
+\hline
+\end{tabularx}
+\caption{Main LocalLingo runtime components.}
+\end{table}
+
+\section{Local-First Boundary}
+
+Normal tutor interaction is designed to run locally after packages and model files are present. Internet access may still be required for first-time package installation, initial model downloads, Ollama model pulls, repository cloning, or updates. The local-first design should not be confused with a formal security guarantee: users should still avoid entering sensitive personal information into prompts.
+
+\begin{tcolorbox}[colback=teal!5!white, colframe=teal!75!black, title=Local-First Boundary]
+\textbf{Local during use:} tutor turns, speech generation, progress storage, and browser interaction.
+
+\textbf{May need internet first:} dependency installation, model downloads, Ollama pulls, and repository updates.
+\end{tcolorbox}

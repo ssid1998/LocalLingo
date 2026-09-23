@@ -1,0 +1,89 @@
+% Packages
+\usepackage{changepage}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,skins}
+\usepackage{alltt}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{colortbl}
+\usepackage{caption}
+\usepackage{pgfpages}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,shapes,arrows,shapes.geometric,patterns,decorations.pathmorphing,decorations.markings}
+\usepackage{pgf}
+\usepackage{scalefnt}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{animate}
+\usepackage{booktabs}
+\usepackage{array}
+
+% Formatting
+\mode<presentation>
+\setbeamertemplate{headline}
+{%
+    \begin{beamercolorbox}[rounded=true, center]{bgcolor}
+        \begin{columns}[T]
+            \begin{column}{9cm}
+                {\color{gray}\begin{tiny}Hochschule Emden/Leer\end{tiny}} \\
+                {\color{gray}\begin{tiny}MBIDA | BA26 Project B\end{tiny}} \\
+            \end{column}
+            \begin{column}{2cm}
+                \IfFileExists{../assets/Technik.jpg}{\includegraphics[scale=0.25]{../assets/Technik.jpg}}{}
+            \end{column}
+        \end{columns}
+    \end{beamercolorbox}
+}
+\insertsectionhead
+\insertsubsectionhead
+\usetheme{default}
+\useinnertheme[shadow=true]{rounded}
+\usebackgroundtemplate
+{%
+    \rule{0pt}{\paperheight}%
+    \hspace*{\paperwidth}%
+    \IfFileExists{../assets/Background.png}{\makebox[0pt][r]{\includegraphics[width=\paperwidth]{../assets/Background.png}}}{}
+}
+
+\definecolor{HSELhellblau}{RGB}{138,198,203}
+\definecolor{HSELblau}{RGB}{0,59,95}
+\usecolortheme[named=HSELblau]{structure}
+\setbeamertemplate{section}[numbered]
+
+\newcommand{\STANDARD}[2]{%
+    \mode<presentation>{%
+        \begin{frame}{#1} #2 \end{frame}%
+    }%
+}
+
+\newcommand{\LocalLingoOrb}[1]{%
+    \IfFileExists{../assets/orb_light_transparent_frames/orb-000.png}{%
+        \animategraphics[autoplay,loop,poster=first,width=#1]{12}{../assets/orb_light_transparent_frames/orb-}{000}{059}%
+    }{%
+        \IfFileExists{../assets/orb-light-transparent.gif}{\includegraphics[width=#1]{../assets/orb-light-transparent.gif}}{}%
+    }%
+}
+
+\newcommand{\MYNOTE}[1]{}
+
+\newcommand{\sectionframe}[1]%
+{%
+    \begin{frame}
+        \Huge
+        \begin{center}
+            #1
+        \end{center}
+    \end{frame}%
+}
+
+\newcommand{\Mysection}[1]%
+{%
+    \section{#1}%
+    \sectionframe{#1}%
+}

@@ -1,0 +1,47 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/Requirements.tex $
+% $Version: 1.0 $
+%
+% Requirements appendix for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Requirements}
+\label{ch:requirements}
+
+\section{Runtime Requirements}
+
+The current LocalLingo implementation has a small set of hard requirements. A machine must be able to run Python, start the FastAPI application, host the browser client, and execute the local model stack. Spoken tutoring additionally requires a microphone and the installed local speech models.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Minimum practical requirements for the current LocalLingo stack.}
+    \label{tab:requirements-runtime}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}p{0.18\textwidth}X}
+        \toprule
+        Requirement area & Required & Why it is needed \\
+        \midrule
+        Python environment & yes & Needed for FastAPI, service code, scripts, and report-side validation commands. \\
+        Ollama installation & yes & Required to run \texttt{jobautomation/OpenEuroLLM-German} locally. \\
+        Model downloads & yes & The ASR, LLM, and TTS layers need their local model assets before offline use is possible. \\
+        Browser & yes & The learner interface is served through the browser frontend. \\
+        Microphone & spoken mode only & Required only for the audio transcription path. Typed input still works without it. \\
+        Local storage & yes & Required for the repository, model files, and \PATH{Code/data/progress.sqlite3}. \\
+        Network connection & setup only & Needed for initial package and model download, not for the intended local tutoring loop after setup. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Practical Constraints}
+
+The strongest requirement is not a course-grading formality. It is runtime capacity for local inference. LocalLingo is designed around local ASR, local LLM tutoring, and local TTS, so a weak environment may still compile the code but fail in actual use because of model startup time, memory pressure, or missing downloaded assets.
+
+The repository also shows one platform-specific preference clearly: the current ASR path depends on \texttt{mlx-whisper}. That makes Apple-Silicon-oriented execution the most directly supported path in the present project state. The rest of the application remains standard Python, browser, and SQLite software.
+
+\section{Minimality}
+
+The requirements are intentionally narrow. The project does not require cloud APIs, external databases, containers, orchestration frameworks, or a separate GPU server. That is a strength of the LocalLingo architecture because the appendix can state the required environment directly instead of hiding it behind infrastructure layers that the repository does not use.

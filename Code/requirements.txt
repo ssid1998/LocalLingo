@@ -1,0 +1,8 @@
+fastapi==0.124.2
+uvicorn[standard]==0.38.0
+python-multipart==0.0.21
+pydantic==2.12.5
+mlx-whisper==0.4.3
+llama-cpp-python==0.3.23
+neutts==0.1.2
+soundfile>=0.12.1

@@ -1,0 +1,39 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/Conclusion.tex $
+% $Version: 1.0 $
+%
+% Conclusion chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+\section{To Do}
+
+LocalLingo reached the stage of a working local tutor prototype, but several tasks remain outside the current report scope. The most important unfinished area is broader evaluation with more real learner input, especially spoken German from different accents, confidence levels, and CEFR stages. The current validation proves that the implemented stack runs and produces the expected response contracts, but it does not yet provide a wider pedagogical or usability study.
+
+Another remaining task is operational hardening. The project already has reliable start and stop scripts, a fixed runtime stack, and stored learner progress. What it still lacks is a more formal deployment layer such as service management, richer error recovery, and broader machine-to-machine portability beyond the tested local setup. In the same way, the report covers the chosen stack and the final system behavior, but the manual and poster still need to remain aligned with the same final runtime assumptions during final submission.
+
+\section{Self-Critical Reflection}
+
+The strongest part of LocalLingo is that it became a coherent local product instead of staying a collection of separate model experiments. The final build connects ASR, tutoring, TTS, browser interaction, and SQLite storage into one inspectable learner loop. That makes the project technically defensible and suitable for a software-engineering report.
+
+The main weakness is that model selection and validation were constrained by the real local environment. Several candidate models could not be used reliably because of runtime problems, gated access, or weak output behavior. This is not a flaw in the report; it is part of the engineering reality of the project. Still, it means the final stack should be understood as the best stable solution reached within the project constraints, not as proof that no stronger alternative exists.
+
+Another limitation is evaluation depth. The project includes internal comparison notes, scripted correction cases, endpoint checks, and end-to-end smoke tests. That is enough to justify the implemented choices, but not enough to claim long-term learner benefit, broad speech robustness, or production readiness. The report should therefore stay disciplined: LocalLingo is a working local tutoring prototype with grounded internal evaluation, not a finished educational platform.
+
+\section{Unanswered Points}
+
+Some questions remain open because they require work beyond the current repository evidence. The first is how well the correction workflow generalizes to a larger and more natural learner corpus, especially when spoken input contains accent variation, hesitations, or microphone noise. The second is how much latency users will tolerate in repeated real use, since the strongest tutor model in the internal comparison was not the fastest option.
+
+There are also open product questions around pedagogy and interface design. The current system can correct, explain, speak, and store results, but the project has not yet measured which feedback density is most useful for A1, A2, and B1 learners over time. In the same way, the report can describe history and statistics features, but it cannot yet claim that the current progress presentation is the best possible design for learner motivation or retention.
+
+\section{Next Steps}
+
+The most sensible next step is a controlled evaluation round with a larger correction set and a small real-user test using the current fixed stack. That would strengthen the report's validation boundary without changing the system architecture. The same phase should also measure latency more systematically across modes and hardware conditions so that the product trade-off between quality and speed becomes more explicit.
+
+After that, the project can improve operational quality. Priorities here are better startup diagnostics, clearer error messages when local runtimes are missing, and a more formal packaging path for repeatable demos on comparable machines. A final practical step is to keep the report, manual, poster, and presentation synchronized around the same deployed stack: MLX Whisper for ASR, OpenEuroLLM-German for tutoring, Chatterbox for TTS, and SQLite for learner progress.

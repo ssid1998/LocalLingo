@@ -1,0 +1,98 @@
+<!--!
+  @file index.html
+  @brief Main frontend document for the LocalLingo browser interface.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>German Voice Tutor</title>
+    <link rel="stylesheet" href="/static/styles.css?v=correction-explain-toggle-1" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Top bar: minimal settings -->
+      <header class="top-bar">
+        <div class="settings-group">
+          <select id="cefrLevel" class="minimal-select">
+            <option>A1</option>
+            <option>A2</option>
+            <option>B1</option>
+          </select>
+          <select id="practiceMode" class="minimal-select">
+            <option value="free_conversation">Conversation</option>
+            <option value="pronunciation_correction">Correction</option>
+            <option value="vocabulary_practice">Vocabulary</option>
+          </select>
+        </div>
+        <div class="top-actions">
+          <button id="themeToggle" class="icon-btn" title="Toggle theme">☀</button>
+          <button id="pipelineToggle" class="icon-btn" title="Toggle pipeline status">⏱</button>
+          <button id="settingsToggle" class="icon-btn" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <!-- Settings panel (hidden by default) -->
+      <div id="settingsPanel" class="settings-panel" style="display:none;">
+        <label>
+          Text input (for testing without mic)
+          <textarea id="transcript" rows="2" placeholder="Type German here..."></textarea>
+        </label>
+        <button id="submitTextBtn" class="btn-secondary">Send text</button>
+
+      </div>
+
+      <!-- Main content: full landscape centered -->
+      <main class="main-content">
+        <!-- Voice assistant visualization -->
+        <div class="assistant-container">
+          <div id="pipelineStatus" class="pipeline-status" aria-live="polite" style="display:none;">
+            <div class="pipeline-label-row">
+              <span class="pipeline-title">Pipeline</span>
+              <span id="pipelineTotalTime" class="pipeline-total-time">--</span>
+              <span id="pipelineStageText" class="pipeline-stage-text">Idle</span>
+            </div>
+            <div class="pipeline-track">
+              <div id="pipelineBar" class="pipeline-bar" style="width: 0%"></div>
+            </div>
+            <div class="pipeline-steps">
+              <button id="stepASR" class="pipeline-step pipeline-step-btn" type="button">ASR: --</button>
+              <button id="stepLLM" class="pipeline-step pipeline-step-btn" type="button">LLM: --</button>
+              <button id="stepTTS" class="pipeline-step pipeline-step-btn" type="button">TTS: --</button>
+            </div>
+            <div id="pipelineDevInline" class="pipeline-dev-inline" style="display:none;">
+              <select id="pipelineDevSelect" class="pipeline-dev-select"></select>
+              <button id="devApplyBtn" class="pipeline-dev-btn" type="button">Apply</button>
+              <button id="devRestartBtn" class="pipeline-dev-btn" type="button">Restart</button>
+            </div>
+          </div>
+          <div id="assistantOrb" class="siri-orb"></div>
+          <div id="assistantStatus" class="assistant-status">Tap to speak</div>
+          <p id="recordingStatus" class="status-text"></p>
+        </div>
+        <aside id="modeWorkspace" class="mode-workspace" style="display:none;">
+          <div class="workspace-card">
+            <div class="workspace-header">
+              <h2 id="workspaceTitle">Grammar</h2>
+              <p id="workspaceSubtitle">Choose what you want to study today.</p>
+            </div>
+            <div id="workspaceBody" class="workspace-body">
+              <div id="grammarTopicMeta" class="grammar-topic-meta"></div>
+              <div id="chatHistory" class="chat-history" style="display:none;"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Subtitle line -->
+      <div id="subtitleWrap" class="subtitle-wrap">
+        <div id="subtitle" class="subtitle"></div>
+        <div id="subtitleEn" class="subtitle-en"></div>
+      </div>
+      <div id="wordPopover" class="word-popover" style="display:none;"></div>
+    </div>
+
+    <script src="/static/app.js?v=correction-explain-toggle-1"></script>
+  </body>
+</html>

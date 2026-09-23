@@ -1,0 +1,79 @@
+%%%
+%
+% Project: BA26 Project B - LocalLingo Local German Voice Tutor
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/KDD.tex $
+% $Version: 1.0 $
+% Methodology chapter for the LocalLingo report.
+%
+%%%
+
+\chapter{Methodology: KDD}
+\label{ch:kdd-methodology}
+
+The methodological backbone of this project is the \textbf{Knowledge Discovery in Databases (KDD)} process \cite{Fayyad:1996}. This choice is appropriate because the LocalLingo system is not limited to running a single model. The project selects learner interaction data and curated learning resources, preprocesses speech and text input, transforms the current learning state into structured prompts, runs local AI models, evaluates the resulting tutor feedback, and stores learning progress for later review. A data-centered methodology is therefore more suitable than a narrow implementation-only description.
+
+In the context of this project, the KDD process is mapped to a local AI tutoring workflow. The \textbf{database and selection} stage corresponds to learner utterances, CEFR level choices, active practice modes, vocabulary resources, dictionary support data, and evaluation cases. The \textbf{preprocessing} stage is implemented through the backend API and service layer, where audio is converted to text, empty inputs are handled, mode metadata is validated, and active JSON resources are loaded. The \textbf{transformation} stage converts the learner transcript and learning context into a structured tutor prompt with explicit CEFR, mode, language-mixing, correction, and JSON-output rules. The \textbf{data-mining} stage is realized by local model inference: ASR transcribes learner speech, the LLM tutor generates correction feedback, and TTS turns the tutor response into audio. The \textbf{evaluation and verification} stage includes qualitative correction scoring, evaluation-set checks, pipeline timing, and inspection of stored outputs. After that, the workflow moves into \textbf{deployment}: the FastAPI backend and browser frontend serve the tutor locally, while monitoring uses SQLite history, mistake types, and conversation traces to guide further improvement.
+
+\begin{figure}[htbp]
+    \centering
+    \input{tikz/Methodology/KDD/LocalKddPipeline.tikz}
+    \caption{KDD-oriented LocalLingo pipeline. The lower row shows the development flow from data selection to evaluation, while the upper row shows the running application loop with new learner data, local inference, tutor results, and monitoring through stored progress data.}
+    \label{fig:kdd-ml-pipeline}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Mapping of KDD stages to the LocalLingo repository implementation. Source: own mapping based on the KDD process \cite{Fayyad:1996}.}
+    \label{tab:kdd-mapping}
+    \small
+    \begin{tabular}{p{3.6cm}p{10.2cm}}
+        \hline
+        KDD stage & Repository realization \\
+        \hline
+        Database / Selection & Learner input, CEFR level, practice mode, local vocabulary data, dictionary data, and evaluation cases \\
+        Preprocessing & \texttt{main.py}, ASR services, request checks, and JSON resource loading \\
+        Transformation & Prompt building and response shaping in \texttt{services/llm\_tutor.py} \\
+        Data Mining & Local ASR, Ollama-based tutoring, and local TTS generation \\
+        Evaluation / Verification & Correction rubric, evaluation set, output inspection, and pipeline timing \\
+        Deployment / Inference & FastAPI backend, static frontend, and local model files \\
+        Results & Transcript, correction fields, tutor reply, spoken audio, history, and statistics \\
+        Monitoring / New Data & SQLite progress data, mistake patterns, conversation traces, and later evaluation reruns \\
+        \hline
+    \end{tabular}
+\end{table}
+
+This mapping is useful for the LocalLingo project because the quality of the final tutor response depends on every previous stage. A transcription error can hide the learner's original mistake, an unclear prompt can produce feedback that is too difficult for an A1 learner, and an unreliable TTS backend can break the spoken practice loop even when the text correction is correct. The KDD framework makes these dependencies explicit and supports a report structure that connects data, models, evaluation, deployment, and monitoring.
+
+\section{Justification for Using KDD}
+
+The KDD process was chosen because it provides a structured, data-centric approach for turning learner interaction data into useful tutoring feedback. The system must do more than generate text. It must select relevant learner and curriculum data, process speech and transcripts, transform context into prompts, run local inference, evaluate teaching quality, and reuse stored progress information. The following subsections explain why KDD is suitable for this project.
+
+\subsection{Data-Centric Nature Fits Voice Tutoring}
+
+KDD is fundamentally data-driven. LocalLingo depends on several forms of data: learner audio, ASR transcripts, CEFR level selections, practice modes, curated grammar and vocabulary resources, correction outputs, and progress statistics. The methodology therefore helps document the path from raw interaction to useful learning feedback. This is especially important because a voice tutor is only as reliable as the data it receives and stores.
+
+\subsection{Structured Transformation Emphasis}
+
+The transformation phase is central to this project. The learner transcript alone is not enough for reliable tutoring. It must be combined with the selected CEFR level, practice mode, scenario, grammar topic, language-mixing policy, and strict JSON response schema. This structured prompt transformation makes the LLM output usable by the frontend, TTS service, and database layer.
+
+\subsection{Iterative, Yet Traceable Flow}
+
+KDD provides a clear sequence from data selection to interpretation, while still allowing feedback loops. LocalLingo uses this pattern because stored sessions, mistake-type statistics, and conversation traces can guide prompt refinement, model comparison, and resource updates. The traceable stage boundaries also make the system easier to explain in an academic report.
+
+\subsection{Interpretability of Results}
+
+The final KDD stage fits the tutoring goal because the output must be interpreted by a learner, not only by a developer. The system presents what the learner said, a corrected sentence, a short explanation, a tutor response, and a repeat prompt. These outputs turn model inference into actionable learning feedback. Tables, screenshots, and rubric scores should be used in the report to show whether this interpretation stage succeeds.
+
+\subsection{Ideal for Academic and Prototype Evaluation}
+
+KDD is well suited to an academic prototype because it makes each stage explicit and measurable. The report can evaluate ASR reliability, prompt behavior, LLM correction quality, TTS usability, and local deployment separately while still treating them as one pipeline. This strengthens reproducibility because each stage maps to concrete repository files and test artifacts.
+
+\subsection{Final Justification Statement}
+
+The KDD process was chosen for LocalLingo because it aligns with the project's local, data-driven tutoring pipeline. It supports systematic handling of learner input, prompt transformation, local model inference, feedback interpretation, and continuous improvement through stored progress data.
+
+\section{Methodology Boundary}
+
+The methodology has a practical boundary. It structures the analytical and technical AI pipeline, but it does not by itself provide complete guidance for product design, planning, usability testing, or production security. For that reason, later report chapters should complement KDD with project-management evidence, deployment validation, user-interface documentation, and monitoring considerations specific to the local German voice tutor.

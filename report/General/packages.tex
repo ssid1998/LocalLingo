@@ -1,0 +1,86 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/General/packages.tex $
+% $Version: 1.0 $
+%
+% Shared LaTeX packages for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage[margin=1in,includeheadfoot]{geometry}
+\setlength{\headheight}{12pt}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{framed}
+\usepackage{tocbibind}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{textcomp}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage[htt]{hyphenat}
+\usepackage{imakeidx}
+\makeindex[intoc,title=Index]
+
+\usepackage{acro}
+\renewcommand{\ttdefault}{lmtt}
+\DeclareTextFontCommand{\texttt}{\ttfamily\small}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false
+}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes, fit, backgrounds, shadows}
+
+\usepackage{fancyhdr}
+\pagestyle{empty}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[OL]{\nouppercase{\leftmark}}
+\fancyhead[OR]{\thepage}
+\fancyhead[ER]{\nouppercase{\chaptermark{}}}
+\fancyhead[ER]{\nouppercase{\chaptermark{}}}
+\fancyhead[EL]{\thepage}
+\renewcommand{\headrulewidth}{0.1pt}
+\renewcommand*{\subsectionformat}{\thesubsection\autodot\enskip}
+
+\usepackage[
+backend=bibtex8,
+autocite=inline,
+labelalpha=true,
+uniquename=init,
+uniquelist=false,
+style=alphabetic,
+url=true,
+urldate=long,
+safeinputenc
+]{biblatex}
+
+\DefineBibliographyStrings{english}{%
+  urlseen = {accessed on}%
+}
+
+\DeclareCaptionType{code}[Listing][\TRANS{Liste des Listings}{List of Listings}]

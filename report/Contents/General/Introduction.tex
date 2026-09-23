@@ -1,0 +1,81 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/Introduction.tex $
+% $Version: 1.0 $
+%
+% Introduction chapter for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+Large language models (LLMs) have made it possible to build interactive software that can explain, correct, summarize, and respond in natural language. For many small products, however, the central question is not only whether an LLM is capable, but whether it can be used locally, predictably, and with enough structure to become part of a usable application. Local LLMs are especially relevant when the input is sensitive, when running costs should remain low, or when the application should continue to work without a permanent cloud inference dependency. LocalLingo studies this question through a concrete product: a local German voice tutor for A1--B1 learners.
+
+The public launch of ChatGPT in late 2022, shown in Figure~\ref{fig:intro-chatgpt-launch-tweet}, made conversational LLMs visible to a broad audience and changed expectations about what ordinary users could do with natural-language interfaces. Before this shift, many users understood language technology mainly through search engines, translation tools, spelling correction, or scripted chatbots. After ChatGPT, a natural-language dialogue interface became a recognizable pattern for asking questions, receiving explanations, and iterating on a task. LocalLingo takes this interaction pattern into a smaller and more privacy-oriented setting by using a local model stack for German tutoring instead of relying on a cloud chatbot service.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\textwidth]{Introduction/chatgpttweet.jpeg}
+    \caption{Public ChatGPT launch announcement by Sam Altman in December 2022~\cite{Altman:2022ChatGPTLaunchTweet}.}
+    \label{fig:intro-chatgpt-launch-tweet}
+\end{figure}
+
+A central technical breakthrough behind today's LLMs is the Transformer architecture introduced in \emph{Attention Is All You Need} by Vaswani et al.~\cite{Vaswani:2017}. Figure~\ref{fig:intro-attention-is-all-you-need} shows the source image used here for this foundation. The paper showed that sequence modelling could be built around attention mechanisms instead of recurrent processing, making it possible to learn long-range relationships in text more efficiently and at larger scale. Modern conversational models, instruction-tuned models, and many local LLMs build on this architectural line. For LocalLingo, this matters because the tutor is not a rule-based grammar checker; it relies on a local Transformer-based model to interpret learner sentences, generate explanations, and produce a structured response that the surrounding application can use.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.80\textwidth]{Introduction/AttentionIsAllYouNeed.png}
+    \caption{Transformer architecture as introduced in \emph{Attention Is All You Need}, a foundation of modern LLMs~\cite{Vaswani:2017}.}
+    \label{fig:intro-attention-is-all-you-need}
+\end{figure}
+
+The application domain is German learning, but the technical focus is equally the practical use of local LLMs in a complete software pipeline. The tutor must convert learner input into a useful correction, explain the correction at the correct level, ask for repeat practice, and return machine-readable fields that the surrounding product can display, store, and evaluate. This turns the LLM from a general chatbot into a controlled component of a small product. The implemented stack uses Whisper through an MLX-compatible backend for automatic speech recognition (ASR), OpenEuroLLM-German through Ollama for tutor reasoning, Chatterbox for German text-to-speech (TTS), and SQLite for local progress storage.
+
+\section{Problem Description}
+\label{sec:intro-problem}
+
+Learners at the A1--B1 levels of German often need more spoken practice than a classroom, textbook, or ordinary web exercise can provide. The useful practice is not only repetition of isolated words, but a complete loop: the learner says or types a sentence, receives understandable feedback, repeats the corrected form, and gradually builds confidence in realistic communicative situations. The Common European Framework of Reference for Languages (CEFR) provides the level vocabulary for this work because it describes language ability in communicative terms rather than only as grammar inventory~\cite{CouncilOfEurope:2020}. For a beginner-oriented tutor, this means that feedback should remain level-appropriate and actionable instead of becoming a technical grammar lecture.
+
+LocalLingo addresses this learning problem as a local-first German voice tutor. At the same time, it addresses an engineering problem: how a local LLM can be embedded into a small product without treating the model as an uncontrolled chat window. The system accepts speech or text, obtains a transcript, asks a local tutor model for structured feedback, generates spoken output, and stores progress locally. This focus is consistent with computer-assisted language learning research, which emphasizes the interaction between pedagogy, software design, and evaluation rather than model capability alone~\cite{Chapelle:2001,EhsaniKnodt:1998}. It is also consistent with recent work on LLMs in education, which identifies tutoring and explanation as promising uses while warning that generated feedback must be evaluated rather than trusted automatically~\cite{Kasneci:2023,Xu:2024}.
+
+The privacy motivation is important for the chosen architecture. Speech recordings and learner mistakes are sensitive because they can reveal identity, accent, proficiency, and learning history. Cloud systems can provide strong recognition and generation quality, but they also require the learner's language data to leave the local machine. LocalLingo therefore prioritizes a local pipeline with Whisper ASR through an MLX-compatible backend, OpenEuroLLM-German served through Ollama for tutor feedback, Chatterbox for German TTS, and SQLite-based progress storage. This local-first decision follows privacy-preserving LLM concerns about limiting unnecessary data transfer~\cite{Zhao:2024} and uses SQLite as a lightweight file-based store for local progress data~\cite{SQLite:2026}. The report does not claim that the system is automatically private in every deployment scenario, because models and dependencies may need to be downloaded first, but normal tutor interaction is designed to stay on the user's machine.
+
+\section{Challenges}
+\label{sec:intro-challenges}
+
+The first challenge is local model behavior. A cloud model can often hide model-management details from the application developer, whereas a local LLM requires explicit choices about model family, serving runtime, context length, temperature, output format, and hardware limits. The model must also be guided to return structured feedback rather than free prose. Prompt-engineering literature supports the use of explicit roles, constraints, and output formats, but it also shows that prompting is not a complete guarantee of correctness~\cite{Sahoo:2025}. For this reason, LocalLingo treats the local LLM as a powerful but fallible component that must be surrounded by validation, evaluation, and product-level safeguards.
+
+The second challenge is speech recognition for second-language speech. Whisper-style ASR is robust and has strong multilingual foundations~\cite{Radford:2023,OpenAIWhisper:2022}, but language-learning use is different from clean dictation. A learner may speak slowly, switch between English and German, pronounce endings unclearly, or produce a grammatically incomplete sentence. In LocalLingo, an ASR error can become a teaching error because the local LLM receives the transcript as input. The report therefore treats transcription quality as part of the learning pipeline rather than as an isolated technical service, which is consistent with research on ASR in computer-assisted pronunciation training~\cite{Carrier:2017,Neri:2002,Neri:2003}.
+
+The third challenge is corrective feedback. The tutor response must include what the learner said, a corrected version, an explanation, a spoken tutor message, a repeat prompt, and a mistake category. This structure is necessary because the user interface, progress tracking, repeat practice, and evaluation all depend on predictable fields. However, educational usefulness also depends on the quality of the explanation. Corrective-feedback research distinguishes between detecting an error, showing the correction, and helping the learner understand and reuse the corrected form~\cite{Ellis:2009,NassajiKartchava:2017,Shute:2008}. LocalLingo must therefore control both machine-readable output and learner-facing tone, and it must also keep the language appropriate to the chosen CEFR level~\cite{CouncilOfEurope:2020}.
+
+The fourth challenge is local deployment. A local stack avoids sending normal interaction data to external inference APIs, but it introduces latency, memory, model-management, and hardware constraints. Spoken output adds another constraint: neural TTS can improve the voice-tutor experience, but output quality, latency, and voice consistency must be considered as part of the learning interface~\cite{Tan:2021,Deshmukh:2024}. LocalLingo is therefore not presented as a certified production tutor, but as a focused demonstration of how local LLMs and local speech components can be combined into a coherent small product.
+
+\section{Solution Overview}
+\label{sec:intro-solution}
+
+The implemented solution is a modular local tutoring pipeline, illustrated in Figure~\ref{fig:intro-local-llm-product-loop}. A browser interface records or accepts learner input and communicates with a local backend. ASR converts speech into text, the local LLM produces structured tutor feedback, TTS speaks the response, and local storage keeps the learning history. This design keeps each major concern separate while making the local LLM the central reasoning and tutoring component. The structured-prompt design is motivated by prompt-engineering guidance that explicit roles, constraints, and output formats improve controllability, while still requiring validation of the generated result~\cite{Sahoo:2025,Liang:2023}.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \input{tikz/Introduction/TutorLoop.tikz}
+    }
+    \caption{Simplified LocalLingo pipeline from user input to spoken output, with progress stored in a local database connected to the LLM step.}
+    \label{fig:intro-local-llm-product-loop}
+\end{figure}
+
+The local data layer is deliberately small. Curated resources support vocabulary practice, correction cases, and local dictionary lookup. Runtime learning data stores sessions, repeat attempts, and conversation turns. A qualitative correction set and a 30-case local LLM comparison are used to inspect whether the selected tutor model produces accurate, clear, CEFR-appropriate feedback. These artifacts support a grounded project evaluation, but they should not be overstated as a large learner corpus or final controlled user study.
+
+\section{Contribution of this Work}
+\label{sec:intro-contribution}
+
+The contribution of this work is a reproducible local-LLM product prototype for German speaking practice. It shows how a local LLM can be placed at the centre of a product while surrounding it with speech recognition, speech synthesis, structured output, local storage, learning resources, and an evaluation plan. In the final frozen stack, this means Whisper through an MLX-compatible backend for transcription, OpenEuroLLM-German as the correction authority, Chatterbox as the single German voice, and SQLite as the local progress store. The contribution is therefore not only the idea of a German tutor, but the complete local pipeline that turns an LLM into a usable voice-based learning application.
+
+\section{Report Structure}
+\label{sec:intro-structure}
+
+The remainder of this report is organized as follows. The domain knowledge part defines the LocalLingo problem and the learner-data categories. The machine-learning and tools parts explain the local model and software components used in the system, including the relevant literature on ASR, local LLMs, prompt engineering, TTS, privacy, and evaluation. The methodology chapter maps the work to the KDD process~\cite{Fayyad:1996}, because the system selects learner interaction data, processes it into model inputs, transforms it into structured tutor outputs, and uses the outputs for evaluation and monitoring. The later chapters document application development, deployment, monitoring, validation limits, package lists, and planned improvements.

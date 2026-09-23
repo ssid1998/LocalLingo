@@ -1,0 +1,35 @@
+\begin{tikzpicture}[
+    node distance=10mm and 12mm,
+    source/.style={locallingoblock, fill=LocalLingoBlue!10, text width=33mm, minimum height=11mm},
+    runtime/.style={locallingoblock, fill=LocalLingoOrange!14, draw=LocalLingoOrange, text width=34mm, minimum height=11mm},
+    service/.style={locallingoblock, fill=LocalLingoGreen!13, draw=LocalLingoGreen, text width=35mm, minimum height=11mm},
+    artifact/.style={locallingoblock, fill=LocalLingoRed!10, draw=LocalLingoRed, text width=35mm, minimum height=10mm},
+    flow/.style={locallingoflow}
+]
+
+\node[source] (whisper) {OpenAI Whisper\\speech recognition family};
+\node[source, below=of whisper] (openeuro) {OpenEuroLLM-German\\German Gemma 3 fine-tune};
+\node[source, below=of openeuro] (chatterbox) {Resemble AI Chatterbox\\neural TTS model};
+
+\node[runtime, right=of whisper] (mlxasr) {MLX-compatible ASR package\\Apple Silicon runtime support};
+\node[runtime, right=of openeuro] (ollama) {Ollama\\local LLM pull and chat API};
+\node[runtime, right=of chatterbox] (mlxtts) {Local Chatterbox weights\\MLX-compatible packaging};
+
+\node[service, right=of mlxasr] (asrsvc) {\texttt{mlx\_asr.py}\\audio $\rightarrow$ transcript};
+\node[service, right=of ollama] (llmsvc) {\texttt{llm\_tutor.py}\\transcript $\rightarrow$ tutor JSON};
+\node[service, right=of mlxtts] (ttssvc) {\texttt{chatterbox\_tts.py}\\\texttt{tutor\_says} $\rightarrow$ WAV};
+
+\node[artifact, below=14mm of llmsvc] (contract) {Inspectable learning artifacts\\transcript, correction, explanation, repeat prompt, audio};
+
+\draw[flow] (whisper) -- (mlxasr);
+\draw[flow] (openeuro) -- (ollama);
+\draw[flow] (chatterbox) -- (mlxtts);
+\draw[flow] (mlxasr) -- (asrsvc);
+\draw[flow] (ollama) -- (llmsvc);
+\draw[flow] (mlxtts) -- (ttssvc);
+\draw[flow] (asrsvc) -- (llmsvc);
+\draw[flow] (llmsvc) -- (ttssvc);
+\draw[flow] (llmsvc) -- (contract);
+\draw[flow] (ttssvc) -- (contract);
+
+\end{tikzpicture}

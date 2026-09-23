@@ -1,0 +1,109 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/LocalLingoReport.tex $
+% $Version: 1.0 $
+%
+% Main LaTeX root file for the LocalLingo report.
+%
+% !TeX encoding = utf8
+% !TeX root = LocalLingoReport
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\def\isEnglish{1}
+
+\documentclass[10pt,a4paper,bibliography=totoc,numbers=noenddot]{scrbook}
+
+\input{General/packages}
+\input{General/commands}
+\input{General/tikzdefs}
+\input{General/acronyms}
+\input{General/Hyphenations}
+
+\addbibresource{../LiteratureBIB/MyLiterature.bib}
+
+\begin{document}
+
+\input{Contents/General/TitlePage}
+
+\tableofcontents
+\newpage
+
+\listoffigures
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{\TRANS{Liste der Programme}{List of Listings}}
+\lstlistoflistings
+\cleardoublepage
+
+\printacronyms[
+  heading=chapter*,
+  name=List of Acronyms,
+  display=all
+]
+\addcontentsline{toc}{chapter}{List of Acronyms}
+\newpage
+
+\part{Introduction}
+\input{Contents/General/Introduction} %Done
+
+\part{Domain Knowledge}
+\input{Contents/General/DomainProblem} %Done
+\input{Contents/General/DomainDataGeneral} %Done
+
+\part{Domain Knowledge - Machine Learning}
+\input{Contents/General/Models} %Done
+\input{Contents/General/ASR} %Done
+\input{Contents/General/LLM} %Done
+\input{Contents/General/TTS} %Done
+\input{Contents/General/DataMining} %Done
+
+\part{Domain Knowledge - Tools}
+\input{Contents/General/DevEnvPython} %Done
+
+\part{Methodology}
+\input{Contents/General/KDD} %Done
+
+\part{Application Development}
+\input{Contents/General/DataOverview} %Done
+\input{Contents/General/DocDev} %Done
+\input{Contents/General/KDDDataSelection} %Done
+\input{Contents/General/KDDDataProcessing} %Done
+\input{Contents/General/KDDDataTransformation} %Done
+\input{Contents/General/KDDDataMining} %Done
+\input{Contents/General/KDDDocDev} %Done
+
+\part{Development to Deployment}
+\input{Contents/General/DevtoDep} %Done
+\input{Contents/General/Evaluation} %Done
+\input{Contents/General/Validation} %Done
+\input{Contents/General/Conclusion} %Done
+
+\part{Monitoring}
+\input{Contents/General/Monitoring}
+\input{Contents/General/GeneralAspects}
+
+\part{Application Deployment}
+\input{Contents/General/AppDeployment}
+\input{Contents/General/DeploymentProgram}
+\input{Contents/General/Test}
+
+\cleardoublepage
+\appendix
+\part{\TRANS{Anhang}{Appendix}}
+\input{Contents/General/BOM}
+\input{Contents/General/SBOM}
+% \input{Contents/General/Requirements}
+% \input{Contents/General/PackageList}
+% \input{Contents/General/ProjectManagement}
+% \input{Contents/General/Improvements}
+
+\printbibliography[
+  heading=bibintoc,
+  title={Literature}
+]
+
+\end{document}

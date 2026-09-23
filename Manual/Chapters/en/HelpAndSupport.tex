@@ -1,0 +1,48 @@
+\chapter{Help and Support}
+\label{ch:help-support}
+
+If LocalLingo does not work as expected, first note what you were trying to do and where the problem happened: setup, startup, browser access, microphone input, tutor feedback, or audio playback.
+
+\begin{tcolorbox}[colback=blue!5!white, colframe=blue!75!black, title=Information to Collect]
+\begin{itemize}
+    \item device type and operating system,
+    \item whether the device is an Apple Silicon Mac,
+    \item the command used to start LocalLingo,
+    \item what appeared in the browser,
+    \item the last visible error message in the terminal or \FILE{server.log}.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Basic Self-Check}
+
+\begin{enumerate}
+    \item Confirm that the terminal is open in \FILE{06-LocalLLMAgent}.
+    \item Start the tutor with \FILE{./start.sh}.
+    \item Open \FILE{http://localhost:8000}.
+    \item Try typed input first.
+    \item If typed input works, allow microphone access and test spoken input.
+    \item If audio does not play, check the device volume and browser audio permissions.
+\end{enumerate}
+
+\section{Useful Files}
+
+\begin{itemize}
+    \item \FILE{README.md}: short project overview and start commands.
+    \item \FILE{Manual/LocalLingoManual.pdf}: this user manual.
+    \item \FILE{server.log}: useful only when LocalLingo was started in background mode.
+    \item \FILE{report/LocalLingoReport.pdf}: technical report for readers who need project background.
+\end{itemize}
+
+\section{Contact}
+
+For project-specific support, contact:
+
+\begin{itemize}
+    \item Siddhanth Sharma -- \href{mailto:siddhanth.sharma@stud.hs-emden-leer.de}{siddhanth.sharma@stud.hs-emden-leer.de}
+\end{itemize}
+
+Include the device type, the step that failed, and the exact error message if one is visible.
+
+\begin{tcolorbox}[colback=gray!10!white, colframe=gray!75!black, title=Before Asking for Help]
+Restart LocalLingo once with \FILE{./stop.sh} followed by \FILE{./start.sh}. Then try typed input before testing microphone input. This separates general startup issues from speech input issues.
+\end{tcolorbox}

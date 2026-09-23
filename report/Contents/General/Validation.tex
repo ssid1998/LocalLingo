@@ -1,0 +1,136 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/Validation.tex $
+% $Version: 1.0 $
+%
+% Validation chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Validation}
+\label{ch:validation}
+
+\section{General Validation}
+
+Validation in LocalLingo is implementation-oriented. The project validates whether the selected stack starts correctly, whether the main backend contracts return the expected shapes, and whether the visible learner workflows behave consistently with the product design. The main validation evidence comes from the internal handoff notes, testing notes, and mode-level behavior documentation produced during implementation.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Validation checks recorded during the final stabilization pass.}
+    \label{tab:validation-final-checks}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.29\textwidth}X}
+        \toprule
+        Check & Recorded outcome \\
+        \midrule
+        Backend Python compilation & Succeeded for the backend and script folders. \\
+        Frontend JavaScript syntax & Passed. \\
+        Shell startup/stop scripts & Syntax check passed for \PATH{start.sh} and \PATH{stop.sh}. \\
+        JSON data files & Vocabulary, dictionary, and evaluation JSON files parsed successfully. \\
+        \PATH{/health} & Returned healthy ASR, LLM, TTS, and SQLite status. \\
+        \PATH{/api/dev/config} & Returned only the selected runtime choices used by the report version. \\
+        \PATH{/api/stats} & Returned valid learning statistics. \\
+        \PATH{/api/tutor} & Returned structured correction output with German and English explanation fields. \\
+        \PATH{/api/tts} & Returned valid \texttt{audio/wav}. \\
+        Frontend root page & Returned valid HTML for the browser application. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+This validation level is suitable for a software-engineering bachelor project because it checks the executed system, not only isolated code fragments. At the same time, it should not be misrepresented as a user study or a formal pedagogical validation campaign.
+
+\section{Scripted Correction Set}
+
+The main structured validation artefact for the tutor model is the internal 30-case correction set. The cases are distributed across A1, A2, and B1 and test several recurring beginner error types:
+
+\begin{itemize}
+    \item article and case mistakes;
+    \item pronoun choice;
+    \item word order and separable verbs;
+    \item perfect tense auxiliaries;
+    \item already-correct sentences that should remain unchanged;
+    \item borderline cases where the model may over-correct natural learner German.
+\end{itemize}
+
+This set does not validate everything. It does not contain real classroom audio, large learner corpora, or teacher-annotated production data. It is still useful because it forces the tutor layer to prove three properties that matter directly in the product:
+
+\begin{enumerate}
+    \item the response must parse as the required JSON structure;
+    \item the correction should preserve the learner's intended meaning;
+    \item the corrected sentence should match the expected pedagogical target more often than weaker alternatives.
+\end{enumerate}
+
+The comparison logs show why this mattered. Several tested models were fast but unstable, produced parse failures, missed obvious A-level corrections, or returned tutor sentences that were not suitable for the intended German feedback style. OpenEuroLLM-German performed best overall, which is why the scripted correction set supports the final LLM selection instead of merely documenting it after the fact.
+
+\section{End-to-End Voice Test}
+
+The core product path is the full local voice loop:
+
+\begin{quote}
+learner input $\rightarrow$ ASR transcript $\rightarrow$ tutor feedback $\rightarrow$ spoken tutor audio $\rightarrow$ local storage
+\end{quote}
+
+The final validation notes record a direct smoke test for this path. The sentence \texttt{Kannst du mir verstehen?} was submitted, and the system returned the corrected form \texttt{Kannst du mich verstehen?}. The response also included the expected structured fields:
+
+\begin{itemize}
+    \item \texttt{mistake\_type};
+    \item \texttt{explanation};
+    \item \texttt{explanation\_en};
+    \item \texttt{tutor\_says};
+    \item \texttt{repeat\_prompt}.
+\end{itemize}
+
+The TTS behavior was also validated as a product contract, not just as a raw model call. In correction mode, only \texttt{tutor\_says} is spoken. The English helper fields remain subtitle-only UI support. The frontend sends one Chatterbox request for the full spoken line, with \texttt{lang=de}, so the voice remains consistent even when short English support phrases appear in A1 mode.
+
+This end-to-end validation is important because it confirms that the system is not merely a collection of disconnected model demos. The ASR, tutor, frontend, TTS, and storage path work together as one local tutoring turn.
+
+\section{Usability and Session Review}
+
+Usability validation in this project is lightweight and product-specific. It comes from direct inspection of the implemented modes and the stored session behavior rather than from a formal user study. The internal mode document confirms three visible workflows:
+
+\begin{itemize}
+    \item conversation mode for short bilingual tutor replies;
+    \item correction mode for structured sentence correction with explanation and repeat practice;
+    \item vocabulary mode using local content and TTS without relying on the LLM for the visible trainer flow.
+\end{itemize}
+
+These three workflows are shown directly in Figures~\ref{fig:validation-conversation-screen}, \ref{fig:validation-correction-screen}, and \ref{fig:validation-vocab-screen}. The screenshots matter here because validation in this project is not limited to route outputs. The learner-visible card structure, bilingual explanation placement, and vocabulary exercise layout are also part of the executed product.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{ProductUI/conversation.png}
+    \caption{Conversation mode in the final LocalLingo browser interface.}
+    \label{fig:validation-conversation-screen}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{ProductUI/correctionEN.png}
+    \caption{Correction mode with bilingual explanation and structured feedback fields.}
+    \label{fig:validation-correction-screen}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{ProductUI/vocab.png}
+    \caption{Vocabulary mode with local exercise flow and spoken output support.}
+    \label{fig:validation-vocab-screen}
+\end{figure}
+
+The same notes also confirm what is stored in SQLite:
+
+\begin{itemize}
+    \item normalized learner transcript;
+    \item corrected sentence when applicable;
+    \item explanation text;
+    \item tutor response;
+    \item repeat prompt;
+    \item mistake type;
+    \item conversation turns for the free-conversation mode.
+\end{itemize}
+
+This matters for usability because the product promise is not only immediate feedback. It is also inspectable progress history. A session review therefore checks whether the learner can see a coherent card, hear one stable tutor voice, and later retrieve the resulting progress traces through the local history and statistics views.
+
+The validation boundary should remain clear. The current evidence shows that the implemented LocalLingo build is functionally coherent and reproducible. It does not yet prove long-term learner benefit, error-specific pedagogical superiority, or interface quality across a broader population. Those remain future validation tasks.

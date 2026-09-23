@@ -1,0 +1,77 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-28 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/Models.tex $
+% $Version: 1.0 $
+%
+% Model-centered machine-learning chapter for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Models and Local Runtimes}
+\label{ch:models}
+
+The machine-learning core of LocalLingo is not one all-purpose model. The implemented tutor uses three specialized local model layers that correspond to three different transformations in the learning loop: speech-to-text, text-to-text tutoring, and text-to-speech. In the frozen stack, these are Whisper-family ASR through an MLX-compatible runtime, OpenEuroLLM-German through Ollama, and Chatterbox for local speech synthesis~\cite{Radford:2023,OpenAIWhisper:2022,Ollama:2026,OpenEuroLLMGerman:2026,ResembleAI:2025,ResembleAIHuggingFace:2025}.
+
+This chapter deliberately separates model origin, model hosting, runtime, and repository integration. Whisper is an OpenAI speech-recognition model family; Chatterbox is a Resemble AI TTS model; OpenEuroLLM-German is the German-optimized local LLM used through Ollama. MLX and MLX Community are not presented here as the original creators of those model families. They are relevant because they provide Apple-Silicon-oriented tooling or packaging that helps selected models run locally on Mac hardware~\cite{MLXWhisper:2026,MLXCommunityChatterbox:2025}.
+
+This model-centered view matters because the report chapter is meant to explain how LocalLingo listens, interprets, and speaks in a reproducible local setup. FastAPI, Pydantic, SQLite, and the browser interface remain important elsewhere in the report, but they are not the main topic of this machine-learning chapter.
+
+\section{Overview of the Local Model Stack}
+\label{sec:models-overview}
+
+LocalLingo uses a modular ASR--LLM--TTS stack. The ASR layer converts learner audio into text. The LLM layer receives the transcript together with CEFR level and practice mode, then produces structured tutor feedback. The TTS layer turns only the spoken tutor line into audio. This division matches the learning product: the learner needs a transcript, a correction, an explanation, a repeat prompt, and an audible tutor response.
+
+Figure~\ref{fig:model-runtime-ecosystem} shows this separation visually. The left side contains the model families or model sources, the middle layer contains the local runtime or packaging mechanism, and the right side shows the LocalLingo service files that make the models usable in the tutor product. The figure is intentionally not a generic AI pipeline: it explains why the report distinguishes OpenAI Whisper from MLX-compatible packaging, OpenEuroLLM-German from Ollama, and Chatterbox from its local runtime files.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{0.80\textwidth}{!}{%
+        \input{tikz/DomainKnowledgeMachineLearning/RuntimeEcosystem.tikz}
+    }
+    \caption{Model source, local runtime, and repository-service separation in the LocalLingo ASR--LLM--TTS stack.}
+    \label{fig:model-runtime-ecosystem}
+\end{figure}
+
+Table~\ref{tab:final-model-stack-overview} summarizes the three active model layers. The table separates the original model or model family from the runtime or packaging used by the application.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Frozen LocalLingo model stack with model source separated from runtime.}
+    \label{tab:final-model-stack-overview}
+    \begin{tabularx}{\textwidth}{p{0.11\textwidth}p{0.20\textwidth}p{0.24\textwidth}X}
+        \toprule
+        \textbf{Layer} & \textbf{Original model/source} & \textbf{Runtime or packaging} & \textbf{Role in LocalLingo} \\
+        \midrule
+        ASR & OpenAI Whisper large-v3-turbo family & \texttt{mlx-whisper} with MLX-compatible packaging & Transcribes learner speech for correction and conversation. \\
+        LLM & OpenEuroLLM-German, a German Gemma 3 fine-tune & Ollama local runtime and chat API & Generates structured corrections, explanations, and tutor reply text. \\
+        TTS & Resemble AI Chatterbox & Local Chatterbox weights with MLX-compatible packaging & Synthesizes the tutor's spoken German response as WAV audio. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Model Sources and Runtime Ecosystem}
+\label{sec:models-ecosystem}
+
+The model ecosystem around LocalLingo has three important roles. Hugging Face is mainly a model and model-card source. It is where model releases, converted weights, model cards, and community packaging are often documented. In LocalLingo this matters for Whisper-family ASR artefacts and Chatterbox model documentation, and it also helps document the source context for model candidates tracked in the internal model inventory.
+
+Ollama is the local LLM runtime used by the final tutor model. It manages the local pull and serving of \texttt{jobautomation/OpenEuroLLM-German}. The repository startup script \PATH{start.sh} checks whether Ollama is running and pulls the configured model if needed. The backend then calls Ollama's local chat endpoint through \PATH{Code/backend/app/services/llm\_tutor.py}. This makes Ollama part of the runtime environment rather than the pedagogical model itself~\cite{Ollama:2026,OllamaGitHub:2026}.
+
+MLX and MLX Community are relevant because the project is developed for local execution on Apple Silicon. They should be understood as an optimization and packaging layer for running existing models efficiently on Mac hardware. This is why the report can cite MLX-related sources when discussing local runtime feasibility, but should still name OpenAI Whisper and Resemble AI Chatterbox as the respective model-family sources.
+
+\section{Setup Overview}
+\label{sec:models-setup-overview}
+
+The normal setup path begins with the Python environment and dependencies in \PATH{Code/requirements.txt}. The ASR path depends on \texttt{mlx-whisper}. The LLM path depends on a working Ollama installation and the pulled model \texttt{jobautomation/OpenEuroLLM-German}. The TTS path depends on local Chatterbox model files under \PATH{Code/models/tts/chatterbox/}. After those resources are present, \SHELL{./start.sh} starts the local application, prepares Ollama if possible, and serves the browser UI.
+
+The practical verification point is \PATH{/health}. It reports whether the active ASR, LLM, TTS, storage, and model path are visible to the backend. This is not a scientific model evaluation, but it is the necessary operational check before the ASR, LLM, and TTS sections can be evaluated as a working local tutor stack.
+
+\section{Why Modular ASR--LLM--TTS Instead of Voice-to-Voice}
+\label{sec:models-modular-vs-v2v}
+
+The current repository does not implement a direct voice-to-voice model. That is an intentional architectural boundary for the final prototype. A voice-to-voice model could be attractive because it would reduce the number of visible stages, but it would also hide the intermediate text artifacts that LocalLingo needs for language learning.
+
+The modular design preserves these artifacts. ASR produces a transcript that can be inspected. The LLM produces a corrected sentence, explanation, mistake type, repeat prompt, and spoken tutor line. TTS speaks only the tutor line, while the written correction remains available on screen and in storage. This structure supports evaluation and monitoring because errors can be traced to transcription, tutor generation, or speech synthesis instead of being hidden inside one opaque audio-to-audio response.
+\newpage

@@ -1,0 +1,11 @@
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,shapes,arrows.meta,backgrounds}
+
+\definecolor{LocalLingoBlue}{RGB}{46, 103, 180}
+\definecolor{LocalLingoGreen}{RGB}{76, 155, 110}
+\definecolor{LocalLingoOrange}{RGB}{230, 150, 60}
+
+\tikzset{
+    locallingoblock/.style={rectangle, rounded corners=2pt, draw=LocalLingoBlue, fill=LocalLingoBlue!12, align=center, minimum height=8mm},
+    locallingoflow/.style={-{Stealth[length=2.2mm]}, draw=LocalLingoBlue, thick}
+}

@@ -1,0 +1,133 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/DevtoDep.tex $
+% $Version: 1.0 $
+%
+% Development-to-deployment chapter skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{From Development to Deployment}
+\label{ch:development-to-deployment}
+
+\section{Data Structure}
+
+LocalLingo does not move trained project-owned models from a training notebook into a deployment package. The project deploys a fixed local tutoring stack and connects it to a browser interface, a FastAPI backend, and a small SQLite progress database. The development-to-deployment transition is therefore mainly about runtime structure: which objects move through the tutor loop, which files must exist locally, and how the system restarts without losing learner progress.
+
+At runtime, the system works with a small number of concrete artefact types rather than with abstract machine-learning stages. The backend receives learner text or audio, converts spoken input into a transcript, routes the transcript together with CEFR level and practice mode to the tutor service, returns a structured response to the frontend, and stores the relevant progress trace in SQLite. This matters for deployment because the browser application does not contain the tutoring logic by itself. It depends on these backend contracts being stable and reproducible after each restart.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Main runtime artefacts in the deployed LocalLingo stack.}
+    \label{tab:devdep-runtime-artefacts}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.20\textwidth}p{0.35\textwidth}X}
+        \toprule
+        Artefact & Representation & Deployment role \\
+        \midrule
+        Learner input & browser text field or uploaded/recorded audio & Starts a tutoring turn in conversation, correction, or vocabulary mode. \\
+        ASR result & transcript string plus metadata & Supplies the German text that the tutor backend actually reasons over. \\
+        Tutor response & validated JSON response model & Carries correction fields, tutor reply fields, or vocabulary acknowledgement fields depending on the active mode. \\
+        TTS response & \texttt{audio/wav} byte stream & Returns one consistent spoken tutor line to the frontend. \\
+        Session record & SQLite row in \PATH{progress.sqlite3} & Preserves learner activity across restarts for history and statistics. \\
+        Conversation turns & SQLite rows in \texttt{conversation\_turns} & Preserves short dialogue memory for the free-conversation mode. \\
+        Repeat attempts & SQLite rows in \texttt{repeat\_attempts} & Stores learner retry submissions for correction practice. \\
+        Static frontend assets & HTML, CSS, JavaScript under \PATH{Code/frontend/} & Provide the browser interface served by FastAPI. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The most important deployment boundary is that learner progress is persisted, but model outputs themselves are generated live on each request. LocalLingo stores session evidence, not model checkpoints. This is the correct separation for the current project because the models are pulled from their external runtimes and the product value lies in the tutoring workflow, not in retraining.
+
+\section{Tools}
+
+The deployed LocalLingo build depends on a narrow set of tools that must work together on the target machine. Python and FastAPI provide the application server, the browser frontend is served as static assets, Ollama hosts the German tutor model, the MLX-based ASR service runs locally on Apple Silicon, Chatterbox provides local TTS, and SQLite stores learner progress without requiring a separate database server. The shell scripts at repository root are part of the deployment story because they encode the startup order and the restart behavior actually used during project testing.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Deployment-relevant tools and startup scripts in LocalLingo.}
+    \label{tab:devdep-tools}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.20\textwidth}p{0.35\textwidth}X}
+        \toprule
+        Tool or script & Repository location & Deployment role \\
+        \midrule
+        FastAPI backend & \PATH{main.py} & Serves the frontend, exposes the tutor APIs, and initializes SQLite on startup. \\
+        Frontend application & \PATH{Code/frontend/} & Provides the browser interface for the learner workflows. \\
+        Start script & \PATH{start.sh} & Ensures Ollama is running, pulls the selected tutor model if needed, activates the Python environment, and starts the backend with auto-restart behavior. \\
+        Server wrapper & & Activates the virtual environment, exports runtime variables, and relaunches \texttt{uvicorn} after crashes. \\
+        Stop script & \PATH{stop.sh} & Stops the backend process and only stops Ollama when it was started by the project script. \\
+        Ollama runtime & external local runtime used by the project & Serves \texttt{OpenEuroLLM-German} through the local chat API. \\
+        MLXWhisper service & \PATH{mlx\_asr.py} & Executes local speech transcription for spoken learner turns. \\
+        Chatterbox TTS service & \PATH{chatterbox\_tts.py} & Produces the spoken tutor output returned by \PATH{/api/tts}. \\
+        SQLite storage & \PATH{db.py} & Stores sessions, conversation turns, repeat attempts, and summary statistics. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+This tool set is intentionally simple. There is no separate deployment orchestrator, container layer, or external managed database in the current project. That keeps the demo environment inspectable, but it also means the local machine must carry the full inference and storage workload itself.
+
+\section{Model Exchange Structure}
+
+Model exchange in LocalLingo is not implemented as a train-export-load cycle. Instead, deployment relies on a fixed runtime selection declared in the backend configuration and mirrored by the startup scripts. In the current build, \PATH{/api/dev/config} exposes only one supported backend choice per layer: \texttt{mlx\_whisper} for ASR, \texttt{ollama\_openeurollm} for tutoring, and \texttt{chatterbox} for TTS. This is a deliberate simplification. Earlier experimentation compared several candidates, but the deployed report version keeps only the selected stack.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Selected runtime stack transferred from development into deployment.}
+    \label{tab:devdep-runtime-stack}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.10\textwidth}p{0.20\textwidth}p{0.20\textwidth}X}
+        \toprule
+        Layer & Backend identifier & Active model/runtime & Deployment meaning \\
+        \midrule
+        ASR & \texttt{mlx\_whisper} & MLX Whisper German runtime & Spoken learner input is transcribed locally before tutoring. \\
+        LLM & \texttt{ollama\_openeurollm} & \texttt{OpenEuroLLM-German} via Ollama & The tutor model returns the structured feedback used by the interface. \\
+        TTS & \texttt{chatterbox} & local Chatterbox runtime & The browser receives one generated tutor voice as WAV audio. \\
+        Storage & SQLite & \PATH{progress.sqlite3} & Learner traces remain available after restart. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The exchange contract between these layers is API-first. ASR returns a transcript, the tutor route returns structured JSON, and the TTS route returns WAV audio. That is the main deployment advantage of the modular architecture: each layer has one narrow output contract that can be checked independently during startup validation.
+
+\section{File Types}
+
+The project uses only a small number of file types in the handoff from development work to deployment work. Their roles are shown in Table~\ref{tab:devdep-file-types}. This is enough to run the application, persist progress, and document the result without introducing unnecessary infrastructure.
+
+\begin{table}[htbp]
+    \centering
+    \caption{File types that matter in the LocalLingo deployment path.}
+    \label{tab:devdep-file-types}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.15\textwidth}p{0.35\textwidth}X}
+        \toprule
+        Type & Main locations & Deployment role \\
+        \midrule
+        \texttt{.py} & \PATH{Code/backend/app/}, \PATH{Code/scripts/} & Backend routes, service wrappers, schemas, and storage logic. \\
+        \texttt{.js}, \texttt{.html}, \texttt{.css} & \PATH{Code/frontend/} & Browser interface delivered by FastAPI. \\
+        \texttt{.json} & \PATH{Code/data/}, selected docs/test assets & Vocabulary resources, dictionary support data, and evaluation artefacts. \\
+        \texttt{.sqlite3} & \PATH{Code/data/progress.sqlite3} & Persistent learner progress database. \\
+        \texttt{.sh} & repository root & Startup, restart, and shutdown control scripts. \\
+        \texttt{.md} & internal project notes and comparison logs & Implementation evidence used during project evaluation and handoff. \\
+        \texttt{.tex} & \PATH{report/} & Report and documentation artefacts, not part of the runtime itself. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Saving State and Runtime Artefacts}
+
+LocalLingo does not save fine-tuned weights, local checkpoints, or exported tutor models of its own. The models are external runtime dependencies that are loaded locally through MLX, Ollama, and Chatterbox. What the project itself saves is the evidence of learner interaction. This is the meaningful persistence layer for the current product.
+
+The main persisted artefact is the SQLite database at \PATH{Code/data/progress.sqlite3}. According to the backend schema, it stores session-level records with transcript, corrected sentence, explanation, tutor response, repeat prompt, and mistake type. In addition, separate tables keep repeat attempts and conversation turns. This means the product can restart without losing the learner history already collected in the database.
+
+Not everything is persistent. In-memory model objects, temporary TTS output bytes, and currently open browser state are recreated after restart. This is acceptable for the project because the learner-facing requirement is continuity of progress data, not long-lived in-memory model state.
+
+\section{Loading Models and Restarting Services}
+
+Startup is encoded as a deterministic sequence. First, \PATH{start.sh} checks whether Ollama is already available and starts it if necessary. It also ensures that the selected tutor model is present locally. Second, the same script activates the Python virtual environment, sets runtime variables such as \texttt{USE\_OLLAMA=1} and \texttt{OLLAMA\_MODEL}, and launches \texttt{uvicorn}. Third, backend startup initializes SQLite and constructs the ASR, LLM, and TTS service objects from the fixed runtime configuration.
+
+This startup order is important because the tutor route depends on a ready Ollama service, while the frontend depends on the backend already serving the static application and API endpoints. The start script also restarts \texttt{uvicorn} automatically after a crash. That is a simple but effective deployment choice for a student project: it improves demo reliability without introducing a larger process manager.
+
+The matching shutdown behavior is equally pragmatic. \PATH{stop.sh} kills the background server process and the active \texttt{uvicorn} process, then stops Ollama only when the project started it. As a result, LocalLingo can be restarted repeatedly during testing without leaving stale backend processes behind or interfering with an already-running user-owned Ollama session.

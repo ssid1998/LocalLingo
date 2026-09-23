@@ -1,0 +1,85 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% $Autor: Siddhanth Sharma $
+% $Date: 2026-06-10 $
+% $Pfad: 06-LocalLLMAgent/report/Contents/General/Improvements.tex $
+% $Version: 1.0 $
+%
+% Improvements appendix skeleton for the LocalLingo report.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Improvements}
+\label{ch:improvements}
+
+\section{Minor Changes}
+
+The final deliverable was shaped by many small technical improvements rather than by one large redesign. Several of these changes do not need their own architecture sections, but they matter because they made the implemented product more stable and easier to document.
+
+The clearest minor improvements were:
+
+\begin{itemize}
+    \item fixing the runtime stack so documentation, presentation, manual, and report all describe the same ASR, LLM, and TTS path;
+    \item removing runtime model switching from the final demo path to avoid drifting configurations;
+    \item stabilizing correction mode around one JSON contract and one correction authority;
+    \item simplifying spoken output to one Chatterbox request for the full tutor line;
+    \item separating spoken fields from subtitle-only English helper fields in the frontend contract.
+\end{itemize}
+
+\section{List of Minor Changes}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Small but important implementation improvements documented during the final project phase.}
+    \label{tab:improvements-minor}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.24\textwidth}p{0.28\textwidth}X}
+        \toprule
+        Area & Change & Why it mattered \\
+        \midrule
+        Runtime configuration & Final demo stack fixed to MLX Whisper, OpenEuroLLM-German, Chatterbox, and SQLite & Prevented inconsistency between testing, screenshots, manual, and presentation. \\
+        Correction contract & \texttt{tutor\_says}, \texttt{you\_said}, \texttt{correct\_version}, \texttt{explanation}, \texttt{repeat\_prompt}, and English helper fields separated clearly & Made correction mode inspectable and easier to render consistently in the UI. \\
+        TTS behavior & Only \texttt{tutor\_says} is spoken; English helper fields remain subtitle-only & Avoided double-speaking and reduced voice inconsistency. \\
+        Frontend speech path & One Chatterbox request for the full line with \texttt{lang=de} & Avoided broken word-level chunks and mixed-voice behavior from earlier approaches. \\
+        Debuggability & Handoff notes and mode notes aligned with the actual API behavior & Reduced ambiguity when testing or writing the remaining deliverables. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Major Improvements}
+
+The development record also makes the unfinished work visible. Several major improvements remain reasonable next steps after the bachelor-project scope:
+
+\begin{enumerate}
+    \item broader ASR benchmarking with real learner audio rather than only scripted product turns;
+    \item latency optimization for the chosen LLM, especially because the best-correcting model is not the fastest;
+    \item teacher review of the correction set to separate acceptable learner German from over-correction cases;
+    \item cleanup of inactive models and runtimes to reduce storage and maintenance complexity;
+    \item broader validation of TTS quality for mixed-language beginner support and longer spoken tutor turns.
+\end{enumerate}
+
+These are major improvements because they change either the empirical confidence of the system or the maintainability of the project, not just prompt wording or UI labels.
+
+\section{Documentation of Major Improvements}
+
+The project record is useful here because it shows which future directions are promising and which ones already proved costly.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Larger follow-up directions suggested by the project comparison and testing logs.}
+    \label{tab:improvements-major}
+    \small
+    \begin{tabularx}{\textwidth}{p{0.26\textwidth}p{0.30\textwidth}X}
+        \toprule
+        Direction & Evidence from project logs & Expected benefit \\
+        \midrule
+        LLM speed optimization & The best tutor model in the 30-case comparison is also the slowest candidate & Faster turn-taking without giving up correction quality. \\
+        ASR validation on learner speech & Early notes emphasized the need to test German learner accents and avoid hidden transcript repair & Stronger confidence that the correction target really reflects what the learner said. \\
+        TTS backend reevaluation & Earlier logs contain experiments with VibeVoice, Kokoro, OmniVoice, NeuTTS, and system voices & Could improve latency or speech naturalness if the final deployment constraints change. \\
+        Archive and cleanup of inactive assets & The model inventory shows a large local footprint across ASR, LLM, and TTS candidates & Simpler repository maintenance and less storage waste. \\
+        Extended benchmark table & Earlier detailed testing logs explicitly call for one consolidated final benchmark table & Cleaner final evidence across latency, quality, and stability dimensions. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The most important lesson is methodological. Many rejected paths were not rejected because the idea was bad. They were rejected because they were unstable, gated, unsupported in the current runtime, too heavy for the local workflow, or weaker in the actual German tutoring task. That engineering filter should remain visible in the report.

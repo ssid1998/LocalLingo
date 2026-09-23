@@ -1,0 +1,48 @@
+\definecolor{MapleColor}{rgb}{1,0.0,0.}
+\definecolor{PythonColor}{rgb}{0,0.5,1.}
+\definecolor{ShellColor}{rgb}{1,0,0.5}
+\definecolor{FileColor}{rgb}{0.5,0.5,1.}
+
+\newcommand{\MapleCommand}[1]{{\color{MapleColor}\nolinkurl{#1}}}
+\newcommand{\PYTHON}[1]{{\color{PythonColor}\nolinkurl{#1}}}
+\newcommand{\SHELL}[1]{{\color{ShellColor}\nolinkurl{#1}}}
+\newcommand{\FILE}[1]{{\color{FileColor}\nolinkurl{#1}}}
+\newcommand{\FILELOC}[1]{{\color{FileColor}\nolinkurl{#1}}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\InputLanguage}[2]{
+    \ifdefined\isGerman
+    \input{#1de/#2}
+    \else
+    \ifdefined\isEnglish
+    \input{#1en/#2}
+    \else
+    \input{#1de/#2}
+    \fi
+    \fi
+}
+
+\newcommand{\TRANS}[2]{
+    \ifdefined\isGerman
+    #1%
+    \else
+    \ifdefined\isEnglish
+    #2%
+    \else
+    #1%
+    \fi
+    \fi
+}
+
+\newcommand{\Siehe}{
+    \ifdefined\isGerman
+    \emph{siehe}
+    \else
+    \ifdefined\isEnglish
+    \emph{see}
+    \else
+    \emph{siehe}
+    \fi
+    \fi
+}

@@ -1,0 +1,96 @@
+\chapter{Tutor Interface}
+\label{ch:tutor-ui}
+
+The LocalLingo interface opens in the browser at \FILE{http://localhost:8000}. No separate desktop application is required after the local tutor has started.
+
+\section{Main Controls}
+
+The main interface provides:
+
+\begin{itemize}
+    \item CEFR level selection for A1, A2, and B1;
+    \item mode selection for Conversation, Correction, and Vocabulary;
+    \item text input for typed testing or manual fallback;
+    \item microphone-driven input when the browser and operating system allow recording;
+    \item tutor response display, correction cards, subtitles, and audio playback;
+    \item status messages while the tutor is processing.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{ProductUI/modeselection.png}
+    \caption{Mode selection in the LocalLingo browser interface.}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{|L{3.2cm}|L{3.4cm}|X|}
+        \hline
+        \textbf{UI Element} & \textbf{Location} & \textbf{Purpose} \\
+        \hline
+        CEFR selector & Main controls & Sets the learner level for tutor language and explanation complexity. \\
+        \hline
+        Mode selector & Main controls & Switches between Conversation, Correction, and Vocabulary workflows. \\
+        \hline
+        Text input & Main workspace & Allows typed testing when microphone input is unavailable or not desired. \\
+        \hline
+        Audio controls & Tutor response area & Play the generated tutor response when audio is available. \\
+        \hline
+        Status messages & Status area & Shows whether the tutor is listening, processing, or ready. \\
+        \hline
+    \end{tabularx}
+    \caption{Main LocalLingo interface elements and their user-facing purposes.}
+    \label{tab:tutor-ui-elements}
+\end{table}
+
+\section{Conversation Mode}
+
+Conversation mode is intended for lightweight beginner speaking practice. The tutor gives short replies and may include light correction when useful. For A1 learners, responses may mix German and simple English to keep the interaction understandable.
+
+\section{Correction Mode}
+
+Correction mode is the most structured learning workflow. It displays the sentence and feedback in separate parts:
+
+\begin{itemize}
+    \item what the learner said;
+    \item the corrected German sentence;
+    \item the default explanation;
+    \item the English explanation toggle;
+    \item the mistake type;
+    \item a repeat prompt for the learner.
+\end{itemize}
+
+The repeat prompt is displayed for manual practice. Read it aloud after checking the corrected sentence.
+
+\begin{tcolorbox}[colback=purple!5!white, colframe=purple!75!black, title=Correction Mode Reading Tips]
+\begin{itemize}
+    \item \textbf{You said:} the learner sentence or transcript.
+    \item \textbf{Correct version:} the sentence to repeat and learn.
+    \item \textbf{Explanation:} why the correction matters.
+    \item \textbf{EN/DE toggle:} language support for the explanation.
+    \item \textbf{Repeat prompt:} manual practice target, not an auto-spoken field.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{ProductUI/correctionEN.png}
+    \caption{Correction mode with structured feedback and English explanation support.}
+\end{figure}
+
+\section{Vocabulary Mode}
+
+Vocabulary mode presents German vocabulary, English answer choices, examples, audio support, and click-to-translate subtitle words where available.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{ProductUI/vocab.png}
+    \caption{Vocabulary mode with local word practice resources.}
+\end{figure}
+
+\section{Screenshots}
+
+The screenshots in this chapter show the main user workflows. The exact appearance may change slightly if the interface is updated.
